@@ -3,11 +3,11 @@ namespace CreateInvoiceSystem.Mobile.Services;
 public sealed class ApiEndpoint
 {
     private const string Key = "api_base_url";
-    private const string AndroidDefault = "https://createinvoicesystem-backend-rkalau-a4d8e0e9a0hgftc6.polandcentral-01.azurewebsites.net/";
+    private const string MobileDefault = "https://createinvoicesystem-backend-rkalau-a4d8e0e9a0hgftc6.polandcentral-01.azurewebsites.net/";
     public Uri? Address { get; private set; }
 
     public ApiEndpoint() : this(
-#if ANDROID
+#if ANDROID || IOS
         true
 #else
         false
@@ -16,18 +16,18 @@ public sealed class ApiEndpoint
     {
     }
 
-    internal ApiEndpoint(bool isAndroid)
+    internal ApiEndpoint(bool isMobile)
     {
         var saved = Preferences.Default.Get(Key, "");
         if (string.IsNullOrWhiteSpace(saved))
         {
-            if (isAndroid) Address = Parse(AndroidDefault);
+            if (isMobile) Address = Parse(MobileDefault);
             return;
         }
 
         Address = Parse(saved);
-        if (isAndroid && Address.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
-            Set(AndroidDefault);
+        if (isMobile && Address.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+            Set(MobileDefault);
     }
 
     public bool Set(string value)

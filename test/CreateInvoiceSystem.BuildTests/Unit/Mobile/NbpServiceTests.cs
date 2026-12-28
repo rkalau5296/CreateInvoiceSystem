@@ -23,7 +23,7 @@ public class NbpServiceTests
             var json = singleCurrency
                 ? """{"data":{"table":"A","code":"USD","rates":[{"mid":4.25}]}}"""
                 : """{"data":[{"table":"A","rates":[{"code":"USD","mid":4.25}]}]}""";
-            using var client = new HttpClient(new ApiEndpointHandler(new ApiEndpoint(isAndroid: true))
+            using var client = new HttpClient(new ApiEndpointHandler(new ApiEndpoint(isMobile: true))
             {
                 InnerHandler = new StubHandler(request =>
                 {
