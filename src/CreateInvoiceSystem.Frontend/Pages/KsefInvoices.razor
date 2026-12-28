@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm compact-list-card">
         <div class="card-header bg-light fw-bold">Faktury, w których jesteś nabywcą</div>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Faktury zakupowe">
             <table class="table table-hover align-middle mb-0">
@@ -68,17 +68,17 @@
                         @foreach (var invoice in _invoices)
                         {
                             <tr>
-                                <td>
+                                <td class="compact-list-wide" data-label="Numer faktury">
                                     <div class="fw-semibold">@invoice.InvoiceNumber</div>
                                     <div class="small text-muted">@invoice.KsefNumber</div>
                                 </td>
-                                <td>@invoice.IssueDate.ToLocalTime().ToString("d")</td>
-                                <td>@(invoice.SellerName ?? "—")</td>
-                                <td>@(invoice.SellerNip ?? "—")</td>
-                                <td class="text-end">@invoice.NetAmount.ToString("N2") @invoice.Currency</td>
-                                <td class="text-end">@invoice.VatAmount.ToString("N2") @invoice.Currency</td>
-                                <td class="text-end fw-bold">@invoice.GrossAmount.ToString("N2") @invoice.Currency</td>
-                                <td class="text-center">
+                                <td data-label="Data wystawienia">@invoice.IssueDate.ToLocalTime().ToString("d")</td>
+                                <td class="compact-list-wide" data-label="Sprzedawca">@(invoice.SellerName ?? "—")</td>
+                                <td data-label="NIP sprzedawcy">@(invoice.SellerNip ?? "—")</td>
+                                <td class="text-end" data-label="Netto">@invoice.NetAmount.ToString("N2") @invoice.Currency</td>
+                                <td class="text-end" data-label="VAT">@invoice.VatAmount.ToString("N2") @invoice.Currency</td>
+                                <td class="text-end fw-bold" data-label="Brutto">@invoice.GrossAmount.ToString("N2") @invoice.Currency</td>
+                                <td class="text-center compact-list-wide" data-label="Akcje">
                                     <div class="d-flex justify-content-center gap-2">
                                         <button class="btn btn-sm btn-info text-white"
                                                 @onclick="() => ViewInvoice(invoice)">
