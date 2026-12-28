@@ -357,7 +357,7 @@
             _statusVersion++;
             _ksefError = null;
             if (_ksefStatus?.Status == 4 &&
-                !await JS.InvokeAsync<bool>("confirm", "KSeF odrzucił fakturę. Czy chcesz wysłać ją ponownie?"))
+                !await JS.InvokeAsync<bool>("confirmAction", "KSeF odrzucił fakturę. Czy chcesz wysłać ją ponownie?"))
                 return;
             if (token.IsCancellationRequested) return;
             await KsefService.SendInvoiceAsync(invoiceId);
@@ -456,7 +456,7 @@
     {
         if (_invoice == null || _isCloning) return;
 
-        var confirmed = await JS.InvokeAsync<bool>("confirm",
+        var confirmed = await JS.InvokeAsync<bool>("confirmAction",
             $"Wystawić nową fakturę na podstawie {_invoice.Title}? Otrzyma kolejny numer i dzisiejsze daty.");
         if (!confirmed) return;
 

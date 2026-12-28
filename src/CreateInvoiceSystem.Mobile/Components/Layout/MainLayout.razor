@@ -1,4 +1,8 @@
 ﻿@inherits LayoutComponentBase
+@inject CreateInvoiceSystem.Mobile.Services.TokenStore TokenStore
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@implements IDisposable
 
 <div class="page">
     <div class="sidebar">
@@ -6,12 +10,30 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
         <article class="content px-4">
-            @Body
+            @if (_authorized) { @Body }
         </article>
     </main>
 </div>
+
+@code {
+    private bool _authorized;
+    private DotNetObjectReference<CreateInvoiceSystem.Mobile.Services.MobileBridge>? _bridge;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _authorized = await TokenStore.GetAsync() is not null;
+        if (!_authorized) Navigation.NavigateTo("/");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_authorized && _bridge is null)
+        {
+            _bridge = DotNetObjectReference.Create(new CreateInvoiceSystem.Mobile.Services.MobileBridge());
+            await JS.InvokeVoidAsync("setMobileBridge", _bridge);
+        }
+    }
+
+    public void Dispose() => _bridge?.Dispose();
+}

@@ -23,6 +23,20 @@
         <span class="dismiss">🗙</span>
     </div>
 
+    <script>
+        let mobileBridge;
+        window.setMobileBridge = bridge => { mobileBridge = bridge; };
+        window.confirmAction = message => mobileBridge.invokeMethodAsync("ConfirmAsync", message);
+        window.downloadFile = async (name, type, content) => {
+            const bytes = content instanceof Uint8Array ? content : new Uint8Array(content);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i += 32768)
+                binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+            await mobileBridge.invokeMethodAsync("ShareFileAsync", name, btoa(binary));
+        };
+        window.downloadFileFromStream = async (name, stream) =>
+            window.downloadFile(name, "application/octet-stream", new Uint8Array(await stream.arrayBuffer()));
+    </script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 
 </body>

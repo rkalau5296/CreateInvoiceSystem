@@ -43,6 +43,9 @@
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
 	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\CreateInvoiceSystem.Mobile.Shared\CreateInvoiceSystem.Mobile.Shared.csproj" />
+	</ItemGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Debug'&#xD;&#xA;    and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'&#xD;&#xA;    and Exists('$(TEMP)\local_development_cert.pem')">
 		<UseLocalDevelopmentCertificate>true</UseLocalDevelopmentCertificate>

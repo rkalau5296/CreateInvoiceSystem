@@ -109,7 +109,7 @@ public class UpdateInvoiceHandler(IInvoiceRepository _invoiceRepository) : IRequ
         }
 
         var existingClientById =
-            await _invoiceRepository.GetClientByIdAsync(request.Invoice.ClientId.Value, cancellationToken)
+            await _invoiceRepository.GetClientByIdAsync(request.Invoice.ClientId.Value, invoice.UserId, cancellationToken)
             ?? throw new InvalidOperationException(
                 $"Client with ID {request.Invoice.ClientId.Value} not found.");
                 

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <RootNamespace>CreateInvoiceSystem.Frontend</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Models\*.cs" Link="Models\%(Filename)%(Extension)" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Components\EmailFormatHelper.cs" Link="Components\EmailFormatHelper.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\InvoiceService.cs" Link="Services\InvoiceService.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ClientService.cs" Link="Services\ClientService.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ProductService.cs" Link="Services\ProductService.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\KsefService.cs" Link="Services\KsefService.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ApiException.cs" Link="Services\ApiException.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ApiExceptionExtensions.cs" Link="Services\ApiExceptionExtensions.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\HttpResponseExtensions.cs" Link="Services\HttpResponseExtensions.cs" />
+    <Content Include="..\CreateInvoiceSystem.Frontend\Components\*.razor" Link="Components\%(Filename)%(Extension)" />
+    <Content Include="..\CreateInvoiceSystem.Frontend\Pages\Invoices.razor;..\CreateInvoiceSystem.Frontend\Pages\InvoiceCreate.razor;..\CreateInvoiceSystem.Frontend\Pages\InvoiceEdit.razor;..\CreateInvoiceSystem.Frontend\Pages\InvoiceView.razor;..\CreateInvoiceSystem.Frontend\Pages\Clients.razor;..\CreateInvoiceSystem.Frontend\Pages\Products.razor;..\CreateInvoiceSystem.Frontend\Pages\KsefInvoices.razor;..\CreateInvoiceSystem.Frontend\Pages\KsefInvoiceView.razor" Link="Pages\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

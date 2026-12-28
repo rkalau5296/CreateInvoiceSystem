@@ -32,13 +32,8 @@ namespace CreateInvoiceSystem.Frontend.Services
 
             if (response.IsSuccessStatusCode)
             {
-                return await response.Content.ReadFromJsonAsync(FrontendJsonContext.Default.GetProductsResponse) ?? new GetProductsResponse();
-            }
-
-            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                _navigationManager.NavigateTo("/login");
-                return new GetProductsResponse();
+                return await response.Content.ReadFromJsonAsync(FrontendJsonContext.Default.GetProductsResponse)
+                    ?? throw new InvalidDataException("API zwróciło pustą listę produktów.");
             }
 
             await response.EnsureSuccessOrThrowApiExceptionAsync();

@@ -94,3 +94,13 @@ h1:focus {
 .flex-column, .navbar-brand {
     padding-left: env(safe-area-inset-left, 0px);
 }
+
+@media (max-width: 640px) {
+    .content { padding-left: .75rem !important; padding-right: .75rem !important; }
+    .card-body { overflow-x: auto; }
+    .modal-dialog { margin: .5rem; }
+    .modal-content { max-height: calc(100dvh - 1rem); overflow-y: auto; }
+    .editing-grid { min-width: 580px; }
+    .container-fluid > .d-flex.justify-content-between { flex-wrap: wrap; gap: .75rem; }
+    .container-fluid > .d-flex.justify-content-between > .d-flex { flex-wrap: wrap; }
+}

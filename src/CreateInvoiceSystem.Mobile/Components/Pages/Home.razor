@@ -6,6 +6,8 @@
 @using Microsoft.Extensions.Logging
 @inject LoginService LoginService
 @inject InvoiceService InvoiceService
+@inject TokenStore TokenStore
+@inject ApiEndpoint ApiEndpoint
 @inject ILogger<Home> Logger
 
 @if (_loggedIn)
@@ -25,6 +27,17 @@
                     </div>
 
                     <h3 class="h5 mb-3">Faktury (@_totalCount)</h3>
+                    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Nawigacja">
+                        <a class="btn btn-primary" href="invoices">Faktury</a>
+                        <a class="btn btn-outline-primary" href="clients">Klienci</a>
+                        <a class="btn btn-outline-primary" href="products">Produkty</a>
+                        <a class="btn btn-outline-primary" href="ksef/invoices">KSeF</a>
+                        <a class="btn btn-outline-primary" href="ksef/settings">Ustawienia KSeF</a>
+                    </nav>
+                    <form @onsubmit="SearchAsync" @onsubmit:preventDefault="true" class="input-group mb-3">
+                        <input class="form-control" aria-label="Szukaj faktury" placeholder="Numer lub kontrahent" @bind="_search" />
+                        <button class="btn btn-outline-primary" disabled="@_isLoadingInvoices">Szukaj</button>
+                    </form>
 
                     @if (_isLoadingInvoices)
                     {
@@ -73,6 +86,13 @@
                             </p>
                         }
                     }
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <button class="btn btn-outline-primary" @onclick="PreviousPageAsync" disabled="@(_isLoadingInvoices || _page <= 1)">Poprzednia</button>
+                        <span>Strona @_page</span>
+                        <button class="btn btn-outline-primary" @onclick="NextPageAsync" disabled="@(_isLoadingInvoices || _page * 10 >= _totalCount)">Następna</button>
+                    </div>
+                    <button class="btn btn-outline-secondary w-100 mt-4" @onclick="Logout" disabled="@_isLoadingInvoices">Wyloguj z urządzenia</button>
+                    <p class="small text-muted mt-2">Wylogowanie usuwa dane z urządzenia, ale nie unieważnia sesji na serwerze.</p>
                 </div>
             </div>
         </div>
@@ -91,6 +111,10 @@ else
 
                 <div class="card-body p-4">
                     <form @onsubmit="HandleLoginAsync" @onsubmit:preventDefault="true">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="apiUrl">Adres HTTPS API</label>
+                            <input id="apiUrl" type="url" class="form-control" autocomplete="url" @bind="_apiUrl" required />
+                        </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="email">Email</label>
                             <input id="email" type="email" class="form-control"
@@ -137,6 +161,7 @@ else
 
 @code {
     private string _email = "";
+    private string _apiUrl = "";
     private string _password = "";
     private string _status = "";
     private string? _invoiceError;
@@ -148,6 +173,8 @@ else
     private bool _isInfo;
     private bool _isLoadingInvoices;
     private bool _loggedIn;
+    private string _search = "";
+    private int _page = 1;
 
     protected override async Task OnInitializedAsync()
     {
@@ -155,7 +182,11 @@ else
 
         try
         {
-            var result = await LoginService.RestoreSavedSessionAsync();
+            _apiUrl = ApiEndpoint.Address?.AbsoluteUri ?? "";
+            var currentSession = await TokenStore.GetAsync();
+            var result = currentSession is not null && !TokenStore.IsPersistent
+                ? SessionRestoreResult.Restored
+                : await LoginService.RestoreSavedSessionAsync();
 
             if (result == SessionRestoreResult.Restored)
             {
@@ -208,12 +239,22 @@ else
 
         try
         {
-            var result = await InvoiceService.GetFirstPageAsync();
+            var result = await InvoiceService.GetPageAsync(_page, _search);
             _invoices = result.Data;
             _totalCount = result.TotalCount;
         }
         catch (HttpRequestException ex)
         {
+            if (ex.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                if (await TokenStore.GetAsync() is null)
+                {
+                    _loggedIn = false;
+                    _isError = true;
+                    _status = "Sesja wygasła. Zaloguj się ponownie.";
+                }
+                return;
+            }
             Logger.LogWarning(ex, "Nie udało się pobrać faktur.");
             _invoiceError = ex.StatusCode is { } code
                 ? $"API zwróciło błąd HTTP {(int)code} podczas pobierania faktur."
@@ -235,6 +276,33 @@ else
         }
     }
 
+    private async Task SearchAsync()
+    {
+        _page = 1;
+        await LoadInvoicesAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (_page > 1) { _page--; await LoadInvoicesAsync(); }
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (_page * 10 < _totalCount) { _page++; await LoadInvoicesAsync(); }
+    }
+
+    private async Task Logout()
+    {
+        await LoginService.ClearSessionAsync();
+        _invoices.Clear();
+        _totalCount = 0;
+        _page = 1;
+        _loggedIn = false;
+        _isInfo = true;
+        _status = "Usunięto dane logowania z tego urządzenia; sesja na serwerze nie została unieważniona.";
+    }
+
     private async Task HandleLoginAsync()
     {
         if (_isBusy || _loggedIn)
@@ -249,6 +317,8 @@ else
 
         try
         {
+            if (ApiEndpoint.Set(_apiUrl))
+                await LoginService.ClearSessionAsync();
             var request = new LoginRequest(
                 new LoginUserDto(_email.Trim(), _password, _rememberMe));
 
@@ -276,6 +346,11 @@ else
         {
             _isError = true;
             _status = "Przekroczono czas oczekiwania na odpowiedź.";
+        }
+        catch (ArgumentException ex)
+        {
+            _isError = true;
+            _status = ex.Message;
         }
         catch (Exception ex)
         {

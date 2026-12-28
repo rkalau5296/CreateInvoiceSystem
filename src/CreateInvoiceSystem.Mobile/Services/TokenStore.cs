@@ -13,7 +13,7 @@ public sealed class TokenStore
 
     public bool IsPersistent { get; private set; }
 
-    public async Task SaveAsync(string accessToken, Guid refreshToken, bool rememberMe)
+    public async Task SaveAsync(string accessToken, Guid refreshToken, bool rememberMe, Guid? clientSessionId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(accessToken);
 
@@ -22,7 +22,8 @@ public sealed class TokenStore
             throw new ArgumentException("Refresh token jest pusty.", nameof(refreshToken));
         }
 
-        var session = new SessionTokens(accessToken, refreshToken);
+        var session = new SessionTokens(accessToken, refreshToken,
+            clientSessionId is null || clientSessionId == Guid.Empty ? Guid.NewGuid() : clientSessionId.Value);
 
         if (rememberMe)
         {
@@ -59,7 +60,9 @@ public sealed class TokenStore
                 throw new JsonException("Zapisana sesja jest nieprawidłowa.");
             }
 
-            _session = session;
+            _session = session.ClientSessionId == Guid.Empty
+                ? session with { ClientSessionId = Guid.NewGuid() }
+                : session;
             IsPersistent = true;
         }
 
@@ -76,7 +79,7 @@ public sealed class TokenStore
     }
 }
 
-public sealed record SessionTokens(string AccessToken, Guid RefreshToken);
+public sealed record SessionTokens(string AccessToken, Guid RefreshToken, Guid ClientSessionId);
 
 [JsonSerializable(typeof(SessionTokens))]
 internal partial class SessionJsonContext : JsonSerializerContext;

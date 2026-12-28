@@ -174,7 +174,7 @@
                                 </td>
                                 <td>
                                     <SimpleDecimalInput Value="@pos.ProductValue"
-                                                        ValueChanged="v => { pos.ProductValue = v; TouchPos(pos, nameof(pos.ProductValue)); }"
+                                                        ValueChanged="v => { pos.ProductValue = v; pos.ProductId = null; TouchPos(pos, nameof(pos.ProductValue)); }"
                                                         StringValue="@pos.ProductValueString"
                                                         StringValueChanged="s => pos.ProductValueString = s"
                                                         IsActive="@IsActivePos(pos, nameof(pos.ProductValue))"
@@ -310,10 +310,16 @@
 
     private async Task OnClientInputAsync(string? value)
     {
+        _selectedClientId = null;
         if (!string.IsNullOrWhiteSpace(value))
         {
-            var cResp = await ClientService.GetClientsAsync(1, 20, value);
-            _availableClients = cResp?.Data ?? new();
+            try
+            {
+                var cResp = await ClientService.GetClientsAsync(1, 20, value);
+                if (_clientName != value) return;
+                _availableClients = cResp.Data;
+            }
+            catch (Exception ex) { _errorMessage = ApiExceptionExtensions.SanitizeMessage(ex.Message); return; }
         }
 
         var match = _availableClients.FirstOrDefault(c => c.Name.Equals(value, StringComparison.OrdinalIgnoreCase));
@@ -340,10 +346,16 @@
 
     private async Task OnProductInputAsync(PositionRow pos, string? value)
     {
+        pos.ProductId = null;
         if (!string.IsNullOrWhiteSpace(value))
         {
-            var pResp = await ProductService.GetProductsAsync(1, 20, value);
-            _availableProducts = pResp?.Data ?? new();
+            try
+            {
+                var pResp = await ProductService.GetProductsAsync(1, 20, value);
+                if (pos.ProductName != value) return;
+                _availableProducts = pResp.Data;
+            }
+            catch (Exception ex) { _errorMessage = ApiExceptionExtensions.SanitizeMessage(ex.Message); return; }
         }
 
         var match = _availableProducts.FirstOrDefault(p => p.Name.Equals(value, StringComparison.OrdinalIgnoreCase));

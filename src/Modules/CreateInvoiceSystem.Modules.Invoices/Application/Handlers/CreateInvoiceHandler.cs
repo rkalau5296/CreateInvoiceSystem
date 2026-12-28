@@ -15,7 +15,7 @@ public class CreateInvoiceHandler(IInvoiceRepository _invoiceRepository)
 
         Client client = request.Invoice.ClientId is null
             ? await GetOrCreateClientAsync(request.Invoice, _invoiceRepository, cancellationToken)
-            : await GetClientByIdAsync(request.Invoice.ClientId.Value, _invoiceRepository, cancellationToken);
+            : await GetClientByIdAsync(request.Invoice.ClientId.Value, request.Invoice.UserId, _invoiceRepository, cancellationToken);
 
         if (request.Invoice.ClientEmail is not null)
         {
@@ -65,9 +65,9 @@ public class CreateInvoiceHandler(IInvoiceRepository _invoiceRepository)
         return newClient;
     }
 
-    private static async Task<Client> GetClientByIdAsync(int clientId, IInvoiceRepository invoiceRepository, CancellationToken cancellationToken)
+    private static async Task<Client> GetClientByIdAsync(int clientId, int userId, IInvoiceRepository invoiceRepository, CancellationToken cancellationToken)
     {
-        return await invoiceRepository.GetClientByIdAsync(clientId, cancellationToken)
+        return await invoiceRepository.GetClientByIdAsync(clientId, userId, cancellationToken)
             ?? throw new InvalidOperationException($"Client with ID {clientId} not found.");
     }
 
@@ -77,7 +77,7 @@ public class CreateInvoiceHandler(IInvoiceRepository _invoiceRepository)
         {
             var product = position.ProductId is null
                 ? await GetOrCreateProductAsync(position, param.UserId, invoiceRepository, cancellationToken)
-                : await GetProductByIdAsync(position.ProductId.Value, invoiceRepository, cancellationToken);
+                : await GetProductByIdAsync(position.ProductId.Value, param.UserId, invoiceRepository, cancellationToken);
 
             var invoicePosition = new InvoicePosition
             {
@@ -114,9 +114,9 @@ public class CreateInvoiceHandler(IInvoiceRepository _invoiceRepository)
         return newProduct;
     }
 
-    private static async Task<Product> GetProductByIdAsync(int productId, IInvoiceRepository invoiceRepository, CancellationToken cancellationToken)
+    private static async Task<Product> GetProductByIdAsync(int productId, int userId, IInvoiceRepository invoiceRepository, CancellationToken cancellationToken)
     {
-        return await invoiceRepository.GetProductByIdAsync(productId, cancellationToken)
+        return await invoiceRepository.GetProductByIdAsync(productId, userId, cancellationToken)
             ?? throw new InvalidOperationException($"Product with ID {productId} not found.");
     }
 }

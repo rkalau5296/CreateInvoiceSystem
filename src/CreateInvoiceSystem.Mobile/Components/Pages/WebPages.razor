@@ -1,0 +1,34 @@
+@page "/invoices"
+@page "/invoices/create"
+@page "/invoices/edit/{Id:int}"
+@page "/invoices/view/{Id:int}"
+@page "/clients"
+@page "/products"
+@page "/ksef/invoices"
+@page "/ksef/invoices/view/{KsefNumber}"
+@inject NavigationManager Navigation
+
+<DynamicComponent @key="Navigation.Uri" Type="@ComponentType" Parameters="@Parameters" />
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [Parameter] public string? KsefNumber { get; set; }
+    private Type ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Invoices);
+    private IDictionary<string, object> Parameters = new Dictionary<string, object>();
+
+    protected override void OnParametersSet() => SetComponent();
+
+    private void SetComponent()
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+        Parameters = new Dictionary<string, object>();
+        if (path == "invoices") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Invoices);
+        else if (path == "invoices/create") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceCreate);
+        else if (path.StartsWith("invoices/edit/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceEdit); Parameters["Id"] = Id; }
+        else if (path.StartsWith("invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceView); Parameters["Id"] = Id; }
+        else if (path == "clients") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Clients);
+        else if (path == "products") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Products);
+        else if (path == "ksef/invoices") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.KsefInvoices);
+        else if (path.StartsWith("ksef/invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.KsefInvoiceView); Parameters["KsefNumber"] = KsefNumber ?? ""; }
+    }
+}

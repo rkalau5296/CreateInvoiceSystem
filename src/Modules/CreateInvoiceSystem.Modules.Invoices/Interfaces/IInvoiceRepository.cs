@@ -8,8 +8,8 @@ public interface IInvoiceRepository
     Task AddClientAsync(Client entity, CancellationToken cancellationToken);
     Task AddProductAsync(Product entity, CancellationToken cancellationToken);
     Task<Invoice> GetInvoiceByIdAsync(int? userId, int invoiceId, CancellationToken cancellationToken);
-    Task<Client> GetClientByIdAsync(int? clientId, CancellationToken cancellationToken);
-    Task<Product> GetProductByIdAsync(int productId, CancellationToken cancellationToken);
+    Task<Client> GetClientByIdAsync(int? clientId, int userId, CancellationToken cancellationToken);
+    Task<Product> GetProductByIdAsync(int productId, int userId, CancellationToken cancellationToken);
     Task<Client> GetClientAsync(string name, string street, string number, string city, string postalCode,
         string country, int userId, string email, CancellationToken cancellationToken);
     Task<Product> GetProductAsync(string name, string description, decimal? value, int userId, CancellationToken cancellationToken);

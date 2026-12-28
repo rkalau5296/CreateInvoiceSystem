@@ -48,10 +48,10 @@ public class CreateInvoiceHandlerTests
         _repositoryMock.Setup(r => r.GetUserByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new User { UserId = dto.UserId, Name = "Moja Firma" });
 
-        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingClient);
 
-        _repositoryMock.Setup(r => r.GetProductByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetProductByIdAsync(It.IsAny<int>(), dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Product { ProductId = 10, Name = "Laptop", Value = 1000m });
 
         _repositoryMock.Setup(r => r.AddInvoiceAsync(It.IsAny<Invoice>(), It.IsAny<CancellationToken>()))
@@ -98,7 +98,7 @@ public class CreateInvoiceHandlerTests
         _repositoryMock.Setup(r => r.GetUserByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new User { UserId = dto.UserId, Name = "Moja Firma" });
 
-        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingClient);
 
         _repositoryMock.Setup(r => r.GetProductAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -134,7 +134,7 @@ public class CreateInvoiceHandlerTests
         _repositoryMock.Setup(r => r.GetUserByIdAsync(dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((User)null!);
 
-        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Client());
 
         // Act
@@ -153,7 +153,7 @@ public class CreateInvoiceHandlerTests
         dto.ClientId = 999;
         var request = new CreateInvoiceRequest(dto);
 
-        _repositoryMock.Setup(r => r.GetClientByIdAsync(999, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetClientByIdAsync(999, dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Client)null!);
 
         // Act
@@ -171,13 +171,13 @@ public class CreateInvoiceHandlerTests
         var dto = CreateBaseDto();
         var request = new CreateInvoiceRequest(dto);
 
-        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetClientByIdAsync(It.IsAny<int>(), dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Client());
 
         _repositoryMock.Setup(r => r.GetUserByIdAsync(dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new User { UserId = dto.UserId, Name = "Test User" });
 
-        _repositoryMock.Setup(r => r.GetProductByIdAsync(10, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetProductByIdAsync(10, dto.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Product)null!);
 
         // Act

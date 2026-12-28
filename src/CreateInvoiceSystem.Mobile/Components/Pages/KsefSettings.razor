@@ -1,0 +1,72 @@
+@page "/ksef/settings"
+@using CreateInvoiceSystem.Frontend.Services
+@inject KsefService Ksef
+
+<h1 class="h3">Ustawienia KSeF</h1>
+<p>Token jest powiązany z NIP zapisanym w profilu i środowiskiem KSeF skonfigurowanym na serwerze. Status potwierdza zapisanie tokenu, nie jego ważność.</p>
+@if (_busy && _configured is null)
+{
+    <p role="status">Ładowanie ustawień...</p>
+}
+else if (_configured is not null)
+{
+    <p role="status">Token: @(_configured.Value ? "zapisany" : "nie zapisano")</p>
+}
+@if (!string.IsNullOrWhiteSpace(_message))
+{
+    <div class="alert @(_error ? "alert-danger" : "alert-success")" role="@(_error ? "alert" : "status")">@_message</div>
+}
+<form @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
+    <label class="form-label" for="ksefToken">Nowy token KSeF</label>
+    <input id="ksefToken" type="password" class="form-control" autocomplete="off" @bind="_token" required />
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="submit" class="btn btn-primary" disabled="@_busy">Zapisz token</button>
+        <button type="button" class="btn btn-outline-danger" @onclick="DeleteAsync" disabled="@(_busy || _configured != true)">Usuń token</button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@_busy">Odśwież status</button>
+    </div>
+</form>
+
+@code {
+    private bool? _configured;
+    private bool _busy;
+    private bool _error;
+    private string _token = "";
+    private string? _message;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _busy = true;
+        _message = null;
+        try { _configured = await Ksef.IsConfiguredAsync(); }
+        catch (Exception ex) { _error = true; _message = $"Nie udało się pobrać ustawień: {ex.Message}"; }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_token)) { _error = true; _message = "Podaj token KSeF."; return; }
+        _busy = true;
+        try
+        {
+            await Ksef.SaveTokenAsync(_token);
+            _token = "";
+            _configured = true;
+            _error = false;
+            _message = "Zapisano token KSeF.";
+        }
+        catch (Exception ex) { _error = true; _message = $"Nie udało się zapisać tokenu: {ex.Message}"; }
+        finally { _busy = false; }
+    }
+
+    private async Task DeleteAsync()
+    {
+        var confirmed = await Application.Current!.Windows[0].Page!.DisplayAlertAsync("Usuń token", "Usunąć zapisany token KSeF?", "Usuń", "Anuluj");
+        if (!confirmed) return;
+        _busy = true;
+        try { await Ksef.DeleteTokenAsync(); _configured = false; _error = false; _message = "Usunięto token KSeF."; }
+        catch (Exception ex) { _error = true; _message = $"Nie udało się usunąć tokenu: {ex.Message}"; }
+        finally { _busy = false; }
+    }
+}

@@ -5,10 +5,14 @@ using CreateInvoiceSystem.Mobile.Models;
 
 namespace CreateInvoiceSystem.Mobile.Services;
 
-public sealed class InvoiceService(HttpClient httpClient, TokenStore tokenStore)
+public sealed class InvoiceService(HttpClient httpClient, TokenStore tokenStore, LoginService loginService)
 {
     public async Task<InvoiceListResponse> GetFirstPageAsync(
         CancellationToken cancellationToken = default)
+        => await GetPageAsync(1, null, cancellationToken);
+
+    public async Task<InvoiceListResponse> GetPageAsync(
+        int page, string? search, CancellationToken cancellationToken = default)
     {
         if (httpClient.BaseAddress is null)
         {
@@ -23,14 +27,34 @@ public sealed class InvoiceService(HttpClient httpClient, TokenStore tokenStore)
             throw new InvalidOperationException("Brak aktywnej sesji.");
         }
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            "api/Invoice?pageNumber=1&pageSize=10");
+        var url = $"api/Invoice?pageNumber={page}&pageSize=10&searchTerm={Uri.EscapeDataString(search ?? "")}";
+        using var firstResponse = await SendAsync(url, session.AccessToken, cancellationToken);
+        if (firstResponse.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            var refresh = await loginService.RefreshAsync(session, cancellationToken);
+            if (refresh == SessionRestoreResult.SessionChanged)
+                throw new OperationCanceledException("Sesja została zmieniona.");
+            if (refresh != SessionRestoreResult.Restored)
+                throw new HttpRequestException("Sesja wygasła.", null, System.Net.HttpStatusCode.Unauthorized);
 
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", session.AccessToken);
+            session = await tokenStore.GetAsync()
+                ?? throw new InvalidOperationException("Brak aktywnej sesji.");
+            using var retry = await SendAsync(url, session.AccessToken, cancellationToken);
+            return await ReadResponseAsync(retry, cancellationToken);
+        }
 
-        using var response = await httpClient.SendAsync(request, cancellationToken);
+        return await ReadResponseAsync(firstResponse, cancellationToken);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(string url, string accessToken, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return await httpClient.SendAsync(request, cancellationToken);
+    }
+
+    private static async Task<InvoiceListResponse> ReadResponseAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
         response.EnsureSuccessStatusCode();
 
         var result = await response.Content.ReadFromJsonAsync(

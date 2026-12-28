@@ -4,6 +4,8 @@
 @using CreateInvoiceSystem.Frontend.Components
 @using System.Globalization
 @inject ProductService ProductService
+@inject IJSRuntime JS
+@implements IDisposable
 
 <div class="container-fluid">
     <h3 class="mb-4">Zarządzanie Produktami</h3>
@@ -97,6 +99,8 @@
     <div class="card shadow-sm">
         <div class="card-header bg-light">Twoja lista produktów</div>
         <div class="card-body p-0">
+            @if (!_pageErrorIsError || _products is not null)
+            {
             <DataTable Items="_products" Cols="4" TableClass="table table-hover mb-0" HeaderClass="table-dark" KeySelector="p => p.ProductId" NoItemsMessage="Brak produktów w bazie.">
                 <HeaderTemplate>
                     <tr>
@@ -161,6 +165,7 @@
                     }
                 </RowTemplate>
             </DataTable>
+            }
         </div>
     </div>
 </div>
@@ -252,11 +257,20 @@
 
     private async Task LoadData()
     {
-        var response = await ProductService.GetProductsAsync(_currentPage, _pageSize, _searchTerm);
-        _products = response.Data;
-        _totalCount = response.TotalCount;
-        _pageErrorMessage = null;
-        _pageErrorIsError = false;
+        try
+        {
+            var response = await ProductService.GetProductsAsync(_currentPage, _pageSize, _searchTerm);
+            _products = response.Data;
+            _totalCount = response.TotalCount;
+            _pageErrorMessage = null;
+            _pageErrorIsError = false;
+        }
+        catch (Exception ex)
+        {
+            _products = null;
+            _pageErrorMessage = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message);
+            _pageErrorIsError = true;
+        }
         StateHasChanged();
     }
 
@@ -331,11 +345,13 @@
 
     private async Task HandleDelete(int productId)
     {
+        if (!await JS.InvokeAsync<bool>("confirmAction", "Czy na pewno usunąć produkt?")) return;
         try
         {
             await ProductService.DeleteProductAsync(productId);
             await LoadData();
         }
+
         catch (ApiException aex)
         {
             var userMessage = aex.GetUserMessage();
@@ -354,6 +370,8 @@
             StateHasChanged();
         }
     }
+
+    public void Dispose() => _searchTimer?.Dispose();
 
     private void StartEdit(ProductDto product)
     {

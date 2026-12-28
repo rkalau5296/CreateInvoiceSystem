@@ -152,7 +152,7 @@
 
     private async Task ConfirmDelete(int id, string title)
     {
-        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Czy na pewno chcesz trwale usunąć fakturę {title}?");
+        var confirmed = await JS.InvokeAsync<bool>("confirmAction", $"Czy na pewno chcesz trwale usunąć fakturę {title}?");
         if (confirmed)
         {
             try
@@ -186,7 +186,7 @@
     {
         if (_isCloning) return;
 
-        var confirmed = await JS.InvokeAsync<bool>("confirm",
+        var confirmed = await JS.InvokeAsync<bool>("confirmAction",
             $"Wystawić nową fakturę na podstawie {title}? Otrzyma kolejny numer i dzisiejsze daty.");
         if (!confirmed) return;
 
@@ -263,5 +263,13 @@
         }
     }
 
-    private async Task ExportToCsv() => await InvoiceService.DownloadInvoicesCsvAsync();
+    private async Task ExportToCsv()
+    {
+        try { await InvoiceService.DownloadInvoicesCsvAsync(); }
+        catch (Exception ex)
+        {
+            _pageErrorMessage = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message);
+            _pageErrorIsError = true;
+        }
+    }
 }

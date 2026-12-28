@@ -42,6 +42,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Models\*.cs" Link="Mobile\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\LoginService.cs" Link="Mobile\Services\LoginService.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\InvoiceService.cs" Link="Mobile\Services\InvoiceService.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\AuthenticatedHandler.cs" Link="Mobile\Services\AuthenticatedHandler.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\TokenStore.cs" Link="Mobile\Services\TokenStore.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Abstractions\CreateInvoiceSystem.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.API\CreateInvoiceSystem.API.csproj" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Csv\CreateInvoiceSystem.Csv.csproj" />

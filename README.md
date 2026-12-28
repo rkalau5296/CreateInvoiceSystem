@@ -165,6 +165,19 @@ dotnet run --project src/CreateInvoiceSystem.Frontend
 
 Adresy aplikacji zależą od profilu uruchomieniowego. W środowisku deweloperskim sprawdź adresy wypisane w konsoli, np. https://localhost:7022 dla API lub adres frontendu przypisany przez profil uruchomieniowy.
 
+### Aplikacja mobilna
+
+Projekt `src\CreateInvoiceSystem.Mobile` to aplikacja .NET MAUI Blazor Hybrid dla Androida i iOS. Wymaga odpowiedniego workloadu MAUI oraz narzędzi platformy. Przykładowe kompilacje debugowania:
+
+```powershell
+dotnet build src\CreateInvoiceSystem.Mobile\CreateInvoiceSystem.Mobile.csproj -f net10.0-android -c Debug
+dotnet build src\CreateInvoiceSystem.Mobile\CreateInvoiceSystem.Mobile.csproj -f net10.0-ios -c Debug
+```
+
+W formularzu logowania podaj adres HTTPS API dostępny z urządzenia. `localhost` wskazuje samo urządzenie lub emulator, nie komputer z API. Certyfikat API musi być zaufany przez urządzenie; lokalny certyfikat deweloperski nie jest automatycznie zaufany na telefonie. Kompilacja iOS nie zastępuje testu na urządzeniu ani podpisania aplikacji wymaganego do instalacji i dystrybucji.
+
+Przy zaznaczeniu „Zapamiętaj mnie” tokeny są przechowywane w systemowym bezpiecznym magazynie urządzenia; w przeciwnym razie pozostają tylko w pamięci aplikacji. Aplikacja odnawia tokeny, ale API odrzuca odświeżenie po 30 minutach braku aktywności. Wylogowanie usuwa lokalne dane sesji; nie unieważnia sesji na serwerze. Pobierane dokumenty są przekazywane do systemowego arkusza udostępniania jako pliki w pamięci podręcznej aplikacji.
+
 Uwierzytelnianie
 Po zalogowaniu aplikacja zapisuje access token i — jeśli API go zwróci — refresh token:
 

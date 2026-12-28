@@ -199,7 +199,7 @@ public class UpdateInvoiceHandlerTests
             .ReturnsAsync(invoice);
 
         _repositoryMock
-            .Setup(r => r.GetClientByIdAsync(clientId, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetClientByIdAsync(clientId, userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingClient);
 
         _repositoryMock
@@ -217,7 +217,7 @@ public class UpdateInvoiceHandlerTests
         invoice.ClientAddress.Should().Be("S 1, 0 C, PL");
 
         _repositoryMock.Verify(r => r.GetInvoiceByIdAsync(userId, invoiceId, It.IsAny<CancellationToken>()), Times.Once);
-        _repositoryMock.Verify(r => r.GetClientByIdAsync(clientId, It.IsAny<CancellationToken>()), Times.Once);
+        _repositoryMock.Verify(r => r.GetClientByIdAsync(clientId, userId, It.IsAny<CancellationToken>()), Times.Once);
 
         _repositoryMock.Verify(
             r => r.UpdateAsync(
@@ -241,7 +241,7 @@ public class UpdateInvoiceHandlerTests
         var request = new UpdateInvoiceRequest(1, dto) { UserId = 1 };
         _repositoryMock.Setup(r => r.GetInvoiceByIdAsync(1, 1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Invoice { InvoiceId = 1, UserId = 1 });
-        _repositoryMock.Setup(r => r.GetClientByIdAsync(500, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetClientByIdAsync(500, 1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Client { Name = "Client", Nip = null });
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.Handle(request, CancellationToken.None));

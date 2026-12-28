@@ -23,11 +23,10 @@ namespace CreateInvoiceSystem.Frontend.Services
                 url += $"&SearchTerm={Uri.EscapeDataString(searchTerm)}";
 
             using var response = await _http.GetAsync(url);
-            if (!response.IsSuccessStatusCode)
-                return new GetClientsResponse { Data = new List<ClientDto>(), TotalCount = 0 };
+            await response.EnsureSuccessOrThrowApiExceptionAsync();
 
             return await response.Content.ReadFromJsonAsync(FrontendJsonContext.Default.GetClientsResponse)
-                   ?? new GetClientsResponse { Data = new List<ClientDto>(), TotalCount = 0 };
+                   ?? throw new InvalidDataException("API zwróciło pustą listę klientów.");
         }
 
         public class GetClientsResponse
