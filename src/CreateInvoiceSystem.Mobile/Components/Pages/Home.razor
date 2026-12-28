@@ -3,100 +3,18 @@
 @using System.Net
 @using CreateInvoiceSystem.Mobile.Models
 @using CreateInvoiceSystem.Mobile.Services
+@using CreateInvoiceSystem.Mobile.Components.Layout
 @using Microsoft.Extensions.Logging
 @inject LoginService LoginService
-@inject InvoiceService InvoiceService
 @inject TokenStore TokenStore
 @inject ApiEndpoint ApiEndpoint
 @inject ILogger<Home> Logger
 
 @if (_loggedIn)
 {
-    <main class="container py-4">
-        <div class="mx-auto" style="max-width: 520px;">
-            <h1 class="h3 text-center mb-4">CreateInvoiceSystem</h1>
-
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white py-3">
-                    <h2 class="h4 mb-0 text-center">Panel</h2>
-                </div>
-
-                <div class="card-body p-4">
-                    <div class="alert alert-success" role="status">
-                        @_status
-                    </div>
-
-                    <h3 class="h5 mb-3">Faktury (@_totalCount)</h3>
-                    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Nawigacja">
-                        <a class="btn btn-primary" href="invoices">Faktury</a>
-                        <a class="btn btn-outline-primary" href="clients">Klienci</a>
-                        <a class="btn btn-outline-primary" href="products">Produkty</a>
-                        <a class="btn btn-outline-primary" href="ksef/invoices">KSeF</a>
-                        <a class="btn btn-outline-primary" href="ksef/settings">Ustawienia KSeF</a>
-                    </nav>
-                    <form @onsubmit="SearchAsync" @onsubmit:preventDefault="true" class="input-group mb-3">
-                        <input class="form-control" aria-label="Szukaj faktury" placeholder="Numer lub kontrahent" @bind="_search" />
-                        <button class="btn btn-outline-primary" disabled="@_isLoadingInvoices">Szukaj</button>
-                    </form>
-
-                    @if (_isLoadingInvoices)
-                    {
-                        <p>Ładowanie faktur...</p>
-                    }
-                    else if (!string.IsNullOrWhiteSpace(_invoiceError))
-                    {
-                        <div class="alert alert-danger" role="alert">
-                            @_invoiceError
-                        </div>
-                    }
-                    else if (_invoices.Count == 0)
-                    {
-                        <div class="alert alert-info" role="status">
-                            Nie znaleziono faktur.
-                        </div>
-                    }
-                    else
-                    {
-                        @foreach (var invoice in _invoices)
-                        {
-                            <article class="border rounded p-3 mb-3">
-                                <div class="d-flex flex-wrap justify-content-between gap-2">
-                                    <strong>@invoice.Title</strong>
-                                    <span>@invoice.CreatedDate.ToString("d")</span>
-                                </div>
-
-                                <div class="mt-1">@invoice.ClientName</div>
-
-                                <div class="mt-2">
-                                    Netto: @invoice.TotalNet.ToString("N2")
-                                    · VAT: @invoice.TotalVat.ToString("N2")
-                                </div>
-
-                                <div class="fw-bold">
-                                    Brutto: @invoice.TotalGross.ToString("N2")
-                                    @(invoice.Currency ?? "PLN")
-                                </div>
-                            </article>
-                        }
-
-                        @if (_totalCount > _invoices.Count)
-                        {
-                            <p class="text-muted">
-                                Wyświetlono @_invoices.Count z @_totalCount faktur.
-                            </p>
-                        }
-                    }
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <button class="btn btn-outline-primary" @onclick="PreviousPageAsync" disabled="@(_isLoadingInvoices || _page <= 1)">Poprzednia</button>
-                        <span>Strona @_page</span>
-                        <button class="btn btn-outline-primary" @onclick="NextPageAsync" disabled="@(_isLoadingInvoices || _page * 10 >= _totalCount)">Następna</button>
-                    </div>
-                    <button class="btn btn-outline-secondary w-100 mt-4" @onclick="Logout" disabled="@_isLoadingInvoices">Wyloguj z urządzenia</button>
-                    <p class="small text-muted mt-2">Wylogowanie usuwa dane z urządzenia, ale nie unieważnia sesji na serwerze.</p>
-                </div>
-            </div>
-        </div>
-    </main>
+    <LayoutView Layout="typeof(MainLayout)">
+        <CreateInvoiceSystem.Frontend.Pages.Dashboard />
+    </LayoutView>
 }
 else
 {
@@ -159,17 +77,11 @@ else
     private string _email = "";
     private string _password = "";
     private string _status = "";
-    private string? _invoiceError;
-    private List<InvoiceSummary> _invoices = new();
-    private int _totalCount;
     private bool _rememberMe;
     private bool _isBusy;
     private bool _isError;
     private bool _isInfo;
-    private bool _isLoadingInvoices;
     private bool _loggedIn;
-    private string _search = "";
-    private int _page = 1;
 
     protected override async Task OnInitializedAsync()
     {
@@ -193,7 +105,6 @@ else
                 _rememberMe = true;
                 _loggedIn = true;
                 _status = "Przywrócono zapisaną sesję.";
-                await LoadInvoicesAsync();
             }
             else if (result == SessionRestoreResult.Expired)
             {
@@ -232,77 +143,6 @@ else
         }
     }
 
-    private async Task LoadInvoicesAsync()
-    {
-        _isLoadingInvoices = true;
-        _invoiceError = null;
-
-        try
-        {
-            var result = await InvoiceService.GetPageAsync(_page, _search);
-            _invoices = result.Data;
-            _totalCount = result.TotalCount;
-        }
-        catch (HttpRequestException ex)
-        {
-            if (ex.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                if (await TokenStore.GetAsync() is null)
-                {
-                    _loggedIn = false;
-                    _isError = true;
-                    _status = "Sesja wygasła. Zaloguj się ponownie.";
-                }
-                return;
-            }
-            Logger.LogWarning(ex, "Nie udało się pobrać faktur.");
-            _invoiceError = ex.StatusCode is { } code
-                ? $"API zwróciło błąd HTTP {(int)code} podczas pobierania faktur."
-                : "Nie udało się połączyć z API podczas pobierania faktur.";
-        }
-        catch (TaskCanceledException ex)
-        {
-            Logger.LogWarning(ex, "Przekroczono czas oczekiwania podczas pobierania faktur.");
-            _invoiceError = "Przekroczono czas oczekiwania podczas pobierania faktur.";
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Nie udało się wczytać faktur.");
-            _invoiceError = "Nie udało się wczytać faktur. Sprawdź dziennik aplikacji.";
-        }
-        finally
-        {
-            _isLoadingInvoices = false;
-        }
-    }
-
-    private async Task SearchAsync()
-    {
-        _page = 1;
-        await LoadInvoicesAsync();
-    }
-
-    private async Task PreviousPageAsync()
-    {
-        if (_page > 1) { _page--; await LoadInvoicesAsync(); }
-    }
-
-    private async Task NextPageAsync()
-    {
-        if (_page * 10 < _totalCount) { _page++; await LoadInvoicesAsync(); }
-    }
-
-    private async Task Logout()
-    {
-        await LoginService.ClearSessionAsync();
-        _invoices.Clear();
-        _totalCount = 0;
-        _page = 1;
-        _loggedIn = false;
-        _isInfo = true;
-        _status = "Usunięto dane logowania z tego urządzenia; sesja na serwerze nie została unieważniona.";
-    }
-
     private async Task HandleLoginAsync()
     {
         if (_isBusy || _loggedIn)
@@ -325,7 +165,6 @@ else
             _password = "";
             _loggedIn = true;
             _status = "Zalogowano.";
-            await LoadInvoicesAsync();
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {

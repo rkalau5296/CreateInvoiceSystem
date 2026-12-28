@@ -133,6 +133,18 @@ public sealed class LoginService(HttpClient httpClient, TokenStore tokenStore)
         finally { _refreshLock.Release(); }
     }
 
+    public async Task ClearDeletedAccountSessionAsync(Guid clientSessionId)
+    {
+        await _refreshLock.WaitAsync();
+        try
+        {
+            var current = await tokenStore.GetAsync();
+            if (current?.ClientSessionId == clientSessionId)
+                tokenStore.Clear();
+        }
+        finally { _refreshLock.Release(); }
+    }
+
     private void EnsureApiConfigured()
     {
         if (httpClient.BaseAddress is null)

@@ -151,6 +151,8 @@ h1:focus {
 
     .list-toolbar-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .list-toolbar-actions .btn { flex: 1 1 auto; margin: 0 !important; }
+    .dashboard-quick-actions { flex-wrap: wrap; }
+    .dashboard-quick-actions .btn { flex: 1 1 100%; }
     .list-pagination .d-flex { flex-wrap: wrap; }
     .compact-list-card .table-responsive { overflow: visible; }
     .compact-list-card .table-responsive::before { content: none; }

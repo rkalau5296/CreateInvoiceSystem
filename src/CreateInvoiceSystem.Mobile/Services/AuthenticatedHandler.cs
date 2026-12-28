@@ -23,7 +23,7 @@ public sealed class AuthenticatedHandler(TokenStore store, LoginService login, N
         if (refresh != SessionRestoreResult.Restored)
         {
             if (refresh == SessionRestoreResult.Expired)
-                MainThread.BeginInvokeOnMainThread(() => navigation.NavigateTo("/"));
+                MainThread.BeginInvokeOnMainThread(() => navigation.NavigateTo("/", forceLoad: true));
             throw new HttpRequestException("Sesja wygasła. Zaloguj się ponownie.", null, HttpStatusCode.Unauthorized);
         }
 
@@ -36,7 +36,7 @@ public sealed class AuthenticatedHandler(TokenStore store, LoginService login, N
         if (retriedResponse.StatusCode == HttpStatusCode.Unauthorized)
         {
             if (await login.ClearSessionAsync(updated))
-                MainThread.BeginInvokeOnMainThread(() => navigation.NavigateTo("/"));
+                MainThread.BeginInvokeOnMainThread(() => navigation.NavigateTo("/", forceLoad: true));
         }
         return retriedResponse;
     }

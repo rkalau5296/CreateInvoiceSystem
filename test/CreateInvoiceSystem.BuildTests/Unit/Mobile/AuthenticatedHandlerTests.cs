@@ -9,6 +9,26 @@ namespace CreateInvoiceSystem.BuildTests.Unit.Mobile;
 public class AuthenticatedHandlerTests
 {
     [Fact]
+    public async Task Expired_session_forces_reload_of_dashboard_to_show_login()
+    {
+        var store = new TokenStore();
+        await store.SaveAsync("old", Guid.NewGuid(), true);
+        using var auth = new HttpClient(new CallbackHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized))))
+        { BaseAddress = new Uri("https://example.test/") };
+        var navigation = new TestNavigation();
+        using var client = new HttpClient(new AuthenticatedHandler(store, new LoginService(auth, store), navigation)
+        {
+            InnerHandler = new CallbackHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized)))
+        }) { BaseAddress = new Uri("https://example.test/") };
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync("api/User/me", TestContext.Current.CancellationToken));
+
+        Assert.Null(await store.GetAsync());
+        Assert.Equal("/", navigation.Target);
+        Assert.True(navigation.ForceLoad);
+    }
+
+    [Fact]
     public async Task Retried_post_preserves_body_and_uses_refreshed_bearer_token()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -45,6 +65,8 @@ public class AuthenticatedHandlerTests
     private sealed class TestNavigation : NavigationManager
     {
         public TestNavigation() => Initialize("https://example.test/", "https://example.test/");
-        protected override void NavigateToCore(string uri, bool forceLoad) { }
+        public string? Target { get; private set; }
+        public bool ForceLoad { get; private set; }
+        protected override void NavigateToCore(string uri, bool forceLoad) { Target = uri; ForceLoad = forceLoad; }
     }
 }

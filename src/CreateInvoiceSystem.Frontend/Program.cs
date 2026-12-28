@@ -60,6 +60,7 @@ namespace CreateInvoiceSystem.Frontend
                 client.BaseAddress = apiUri;
             })
             .AddHttpMessageHandler<AuthenticatedAndRefreshedHandler>();
+            builder.Services.AddTransient<IUserAccountDeletion>(sp => sp.GetRequiredService<UserService>());
 
             builder.Services.AddHttpClient<NbpService>(client =>
             {

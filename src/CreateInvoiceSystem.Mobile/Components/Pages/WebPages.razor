@@ -4,6 +4,9 @@
 @page "/invoices/view/{Id:int}"
 @page "/clients"
 @page "/products"
+@page "/nbp-rates"
+@page "/settings"
+@page "/change-password"
 @page "/ksef/invoices"
 @page "/ksef/invoices/view/{KsefNumber}"
 @inject NavigationManager Navigation
@@ -28,7 +31,16 @@
         else if (path.StartsWith("invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceView); Parameters["Id"] = Id; }
         else if (path == "clients") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Clients);
         else if (path == "products") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Products);
+        else if (path == "nbp-rates") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.NBPRates);
+        else if (path == "settings")
+        {
+            ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Settings);
+            Parameters["OnMobileAccountDeleted"] = EventCallback.Factory.Create(this, OnAccountDeletedAsync);
+        }
+        else if (path == "change-password") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.ChangePassword);
         else if (path == "ksef/invoices") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.KsefInvoices);
         else if (path.StartsWith("ksef/invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.KsefInvoiceView); Parameters["KsefNumber"] = KsefNumber ?? ""; }
     }
+
+    private void OnAccountDeletedAsync() => Navigation.NavigateTo("/", forceLoad: true);
 }

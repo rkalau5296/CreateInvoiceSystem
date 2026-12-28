@@ -23,7 +23,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<TokenStore>();
         builder.Services.AddSingleton<ApiEndpoint>();
-        builder.Services.AddSingleton<LoginService>();
+        builder.Services.AddSingleton(sp => new LoginService(sp.GetRequiredService<RawClient>().Client, sp.GetRequiredService<TokenStore>()));
 
         builder.Services.AddSingleton(sp =>
         {
@@ -33,20 +33,23 @@ public static class MauiProgram
                 Timeout = TimeSpan.FromSeconds(15),
                 BaseAddress = new Uri("https://mobile.invalid/")
             };
-            return client;
+            return new RawClient(client);
         });
-        builder.Services.AddSingleton<InvoiceService>();
+        builder.Services.AddSingleton(sp => new InvoiceService(sp.GetRequiredService<RawClient>().Client, sp.GetRequiredService<TokenStore>(), sp.GetRequiredService<LoginService>()));
         builder.Services.AddSingleton(sp =>
         {
-            var raw = sp.GetRequiredService<HttpClient>();
+            var raw = sp.GetRequiredService<RawClient>().Client;
             var handler = ActivatorUtilities.CreateInstance<AuthenticatedHandler>(sp);
             handler.InnerHandler = new ApiEndpointHandler(sp.GetRequiredService<ApiEndpoint>()) { InnerHandler = new HttpClientHandler() };
             return new ProtectedClient(new HttpClient(handler) { BaseAddress = raw.BaseAddress, Timeout = raw.Timeout });
         });
+        builder.Services.AddSingleton(sp => sp.GetRequiredService<ProtectedClient>().Client);
         builder.Services.AddSingleton(sp => new WebServices.InvoiceService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>()));
         builder.Services.AddSingleton(sp => new WebServices.ClientService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>()));
         builder.Services.AddSingleton(sp => new WebServices.ProductService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>(), sp.GetRequiredService<NavigationManager>()));
+        builder.Services.AddSingleton(sp => new WebServices.NbpService(sp.GetRequiredService<RawClient>().Client));
         builder.Services.AddSingleton(sp => new WebServices.KsefService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>()));
+        builder.Services.AddSingleton<WebServices.IUserAccountDeletion, MobileAccountDeletionService>();
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
         builder.Logging.AddDebug();
@@ -56,4 +59,5 @@ public static class MauiProgram
     }
 
     public sealed record ProtectedClient(HttpClient Client);
+    public sealed record RawClient(HttpClient Client);
 }
