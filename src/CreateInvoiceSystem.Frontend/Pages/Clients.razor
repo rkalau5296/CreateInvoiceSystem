@@ -36,7 +36,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 text-end">
+        <div class="col-md-6 text-end list-toolbar-actions">
             <button class="btn btn-outline-secondary me-2" @onclick="ExportToCsv">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Eksportuj CSV
             </button>
@@ -125,7 +125,7 @@
         </div>
     }
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm compact-list-card">
         <div class="card-header bg-light">Twoja lista klientów</div>
         <div class="card-body p-0">
             @if (_pageError is null || _clients is not null)
@@ -142,10 +142,10 @@
                 </HeaderTemplate>
 
                 <RowTemplate Context="c">
-                    <td class="align-middle"><strong>@c.Name</strong></td>
-                    <td class="align-middle">@c.Nip</td>
-                    <td class="align-middle">@c.Email</td>
-                    <td class="align-middle small">
+                    <td class="align-middle compact-list-wide" data-label="Nazwa"><strong>@c.Name</strong></td>
+                    <td class="align-middle" data-label="NIP">@c.Nip</td>
+                    <td class="align-middle compact-list-wide" data-label="E-mail">@c.Email</td>
+                    <td class="align-middle small compact-list-wide" data-label="Adres">
                         @if (c.Address != null)
                         {
                             <span>@c.Address.Street @c.Address.Number, @c.Address.PostalCode @c.Address.City</span>
@@ -155,7 +155,7 @@
                             <span class="text-muted">Brak adresu</span>
                         }
                     </td>
-                    <td class="text-center align-middle">
+                    <td class="text-center align-middle compact-list-wide" data-label="Akcje">
                         <div class="d-flex justify-content-center gap-2">
                             <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="() => OpenEditModal(c)">
                                 <i class="bi bi-pencil-square me-1"></i> Edytuj
@@ -172,13 +172,13 @@
     </div>
 </div>
 
-<Pagination ItemsOnPageCount="@(_clients?.Count ?? 0)"
+<div class="list-pagination"><Pagination ItemsOnPageCount="@(_clients?.Count ?? 0)"
             TotalItems="@_totalCount"
             CurrentPage="@_currentPage"
             CurrentPageChanged="ChangePage"
             PageSize="@_page_size"
             PageSizeChanged="ChangePageSize"
-            ItemLabel="klientów" />
+            ItemLabel="klientów" /></div>
 
 @code {
     private List<ClientDto>? _clients;

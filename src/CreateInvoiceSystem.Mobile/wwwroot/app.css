@@ -148,4 +148,57 @@ h1:focus {
     .table-responsive .editing-grid { min-width: 680px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(7rem, 1fr) minmax(12rem, 2fr); }
     .table-responsive .editing-grid .form-control { height: auto; font-size: 1rem; }
     .table-responsive .text-truncate { white-space: normal; overflow-wrap: anywhere; }
+
+    .list-toolbar-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .list-toolbar-actions .btn { flex: 1 1 auto; margin: 0 !important; }
+    .list-pagination .d-flex { flex-wrap: wrap; }
+    .compact-list-card .table-responsive { overflow: visible; }
+    .compact-list-card .table-responsive::before { content: none; }
+    .compact-list-card .table-responsive > table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+    .compact-list-card thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .compact-list-card tbody { display: block; }
+    .compact-list-card tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: .5rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .compact-list-card tbody td {
+        display: block;
+        min-width: 0;
+        max-width: none !important;
+        padding: .25rem .4rem;
+        border: 0;
+        text-align: left !important;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+    }
+    .compact-list-card tbody td[colspan], .compact-list-card .compact-list-wide { grid-column: 1 / -1; }
+    .compact-list-card tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: #526170;
+        font-size: .75rem;
+        font-weight: 600;
+    }
+    .compact-list-card td .d-flex { justify-content: flex-start !important; flex-wrap: wrap; }
+    .compact-list-card td .btn { flex: 1 1 auto; white-space: normal; }
+    .compact-list-card .table-responsive .editing-grid {
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .compact-list-card .table-responsive input,
+    .compact-list-card .table-responsive select { min-width: 0; }
 }
