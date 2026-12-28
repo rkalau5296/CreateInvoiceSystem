@@ -17,6 +17,7 @@
 
 .top-row {
     min-height: 3.5rem;
+    padding-right: 5rem;
     background-color: rgba(0,0,0,0.4);
 }
 
@@ -89,7 +90,7 @@
     display: block;
 }
 
-@media (min-width: 641px) {
+@media (min-width: 768px) {
     .navbar-toggler {
         display: none;
     }

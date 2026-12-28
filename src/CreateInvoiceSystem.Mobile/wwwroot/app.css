@@ -95,12 +95,57 @@ h1:focus {
     padding-left: env(safe-area-inset-left, 0px);
 }
 
-@media (max-width: 640px) {
-    .content { padding-left: .75rem !important; padding-right: .75rem !important; }
-    .card-body { overflow-x: auto; }
+@media (max-width: 767.98px) {
+    html, body, #app { width: 100%; min-width: 0; }
+    .content { padding: 1rem .75rem 2rem !important; }
+    .content .container, .content .container-fluid { padding-inline: .5rem; }
+    .content .container { margin-top: .5rem !important; }
+    .card, .card-body, .card-header, .card-footer { min-width: 0; }
+    .card-body.p-4, .card-header.p-4 { padding: 1rem !important; }
+    .content .row:not([class*="g-"]) > [class*="col-"] + [class*="col-"] { margin-top: 1rem; }
+    .content .d-flex.justify-content-between, .content .card-header.d-flex,
+    .content .card-footer.d-flex, .content .btn-group, .content .d-flex.gap-2 {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    .content .btn-group > .btn { flex: 0 1 auto; }
+    .content .btn-group .ms-2 { margin-left: 0 !important; }
+    .content .text-end { overflow-wrap: anywhere; }
+    .content .row > *, .content .d-flex > * { min-width: 0; }
+    .content .card-header, .content .card-body, .content .alert { overflow-wrap: anywhere; }
+    .btn, .form-control, .form-select { min-height: 44px; }
+    .form-control, .form-select { font-size: 1rem; }
+    .form-check-input { width: 1.25rem; height: 1.25rem; }
     .modal-dialog { margin: .5rem; }
     .modal-content { max-height: calc(100dvh - 1rem); overflow-y: auto; }
-    .editing-grid { min-width: 580px; }
-    .container-fluid > .d-flex.justify-content-between { flex-wrap: wrap; gap: .75rem; }
-    .container-fluid > .d-flex.justify-content-between > .d-flex { flex-wrap: wrap; }
+    .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: auto;
+        scrollbar-color: #68778a #e9ecef;
+    }
+    .table-responsive::before {
+        content: "Przesuń tabelę w bok ↔";
+        display: block;
+        position: sticky;
+        left: 0;
+        width: max-content;
+        max-width: 100%;
+        padding: .5rem .75rem;
+        color: #405268;
+        font-size: .875rem;
+    }
+    .table-responsive::-webkit-scrollbar { height: 10px; }
+    .table-responsive::-webkit-scrollbar-track { background: #e9ecef; }
+    .table-responsive::-webkit-scrollbar-thumb { background: #68778a; border-radius: 5px; }
+    .table-responsive > table { min-width: 720px; }
+    .table-responsive th, .table-responsive td { vertical-align: middle; }
+    .table-responsive th { white-space: nowrap; }
+    .table-responsive .btn { white-space: nowrap; }
+    .table-responsive input, .table-responsive select { min-width: 7rem; }
+    .table-responsive .editing-grid { min-width: 680px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(7rem, 1fr) minmax(12rem, 2fr); }
+    .table-responsive .editing-grid .form-control { height: auto; font-size: 1rem; }
+    .table-responsive .text-truncate { white-space: normal; overflow-wrap: anywhere; }
 }

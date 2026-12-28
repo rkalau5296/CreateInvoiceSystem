@@ -30,6 +30,9 @@ public class FrontendLayoutTests
 
         var markup = await renderer.Dispatcher.InvokeAsync(async () =>
             (await renderer.RenderComponentAsync<CreateInvoiceSystem.Frontend.Pages.Invoices>()).ToHtmlString());
+        Assert.Contains("class=\"table-responsive mobile-table-scroll\"", markup);
+        Assert.Contains("aria-label=\"Tabela danych\"", markup);
+        Assert.Contains("tabindex=\"0\"", markup);
         var rows = Regex.Matches(WebUtility.HtmlDecode(markup), @"<tr\b[^>]*>.*?</tr>", RegexOptions.Singleline)
             .Select(match => match.Value).ToList();
         var accepted = Assert.Single(rows, row => row.Contains("Accepted"));

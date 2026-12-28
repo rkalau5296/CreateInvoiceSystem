@@ -60,7 +60,7 @@
                         @foreach (var invoice in _invoices)
                         {
                             <article class="border rounded p-3 mb-3">
-                                <div class="d-flex justify-content-between gap-2">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
                                     <strong>@invoice.Title</strong>
                                     <span>@invoice.CreatedDate.ToString("d")</span>
                                 </div>
@@ -86,7 +86,7 @@
                             </p>
                         }
                     }
-                    <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <button class="btn btn-outline-primary" @onclick="PreviousPageAsync" disabled="@(_isLoadingInvoices || _page <= 1)">Poprzednia</button>
                         <span>Strona @_page</span>
                         <button class="btn btn-outline-primary" @onclick="NextPageAsync" disabled="@(_isLoadingInvoices || _page * 10 >= _totalCount)">Następna</button>
