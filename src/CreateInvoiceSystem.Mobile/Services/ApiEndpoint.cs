@@ -38,7 +38,7 @@ public sealed class ApiEndpointHandler(ApiEndpoint endpoint) : DelegatingHandler
 {
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var address = endpoint.Address ?? throw new InvalidOperationException("Podaj adres HTTPS API.");
+        var address = endpoint.Address ?? throw new InvalidOperationException("Adres API nie jest skonfigurowany w aplikacji.");
         var path = request.RequestUri?.PathAndQuery.TrimStart('/')
             ?? throw new InvalidOperationException("Brak adresu żądania.");
         request.RequestUri = new Uri(address, path);

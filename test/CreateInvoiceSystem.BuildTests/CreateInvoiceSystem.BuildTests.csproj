@@ -44,6 +44,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Models\*.cs" Link="Mobile\Models\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\LoginService.cs" Link="Mobile\Services\LoginService.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\ApiEndpoint.cs" Link="Mobile\Services\ApiEndpoint.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\InvoiceService.cs" Link="Mobile\Services\InvoiceService.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\AuthenticatedHandler.cs" Link="Mobile\Services\AuthenticatedHandler.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\TokenStore.cs" Link="Mobile\Services\TokenStore.cs" />

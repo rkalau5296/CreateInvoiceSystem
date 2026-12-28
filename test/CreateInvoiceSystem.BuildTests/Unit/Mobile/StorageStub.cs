@@ -1,5 +1,20 @@
+global using Microsoft.Maui.Storage;
+
 namespace Microsoft.Maui.Storage
 {
+    public static class Preferences
+    {
+        public static PreferencesStub Default { get; } = new();
+    }
+
+    public sealed class PreferencesStub
+    {
+        private readonly Dictionary<string, string> _values = new();
+        public string Get(string key, string defaultValue) => _values.GetValueOrDefault(key, defaultValue);
+        public void Set(string key, string value) => _values[key] = value;
+        public void Remove(string key) => _values.Remove(key);
+    }
+
     public static class SecureStorage
     {
         public static StorageStub Default { get; } = new();
