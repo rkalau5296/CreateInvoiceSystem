@@ -60,5 +60,11 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="$(MicrosoftNetVersion)" />
 	  <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(MicrosoftNetVersion)" />
+	  <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.110" />
+	  <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.110" />
+	  <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftNetVersion)" />
+	  <PackageVersion Include="Microsoft.Extensions.Validation"
+                Version="$(MicrosoftNetVersion)"
+                Condition="'$(MSBuildProjectName)' == 'CreateInvoiceSystem.Mobile'" />
   </ItemGroup>
 </Project>
