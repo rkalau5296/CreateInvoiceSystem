@@ -3,15 +3,31 @@ namespace CreateInvoiceSystem.Mobile.Services;
 public sealed class ApiEndpoint
 {
     private const string Key = "api_base_url";
+    private const string AndroidDefault = "https://createinvoicesystem-backend-rkalau-a4d8e0e9a0hgftc6.polandcentral-01.azurewebsites.net/";
     public Uri? Address { get; private set; }
 
-    public ApiEndpoint()
+    public ApiEndpoint() : this(
+#if ANDROID
+        true
+#else
+        false
+#endif
+    )
+    {
+    }
+
+    internal ApiEndpoint(bool isAndroid)
     {
         var saved = Preferences.Default.Get(Key, "");
-#if DEBUG && ANDROID
-        if (string.IsNullOrWhiteSpace(saved)) saved = "https://localhost:7168/";
-#endif
-        if (!string.IsNullOrWhiteSpace(saved)) Address = Parse(saved);
+        if (string.IsNullOrWhiteSpace(saved))
+        {
+            if (isAndroid) Address = Parse(AndroidDefault);
+            return;
+        }
+
+        Address = Parse(saved);
+        if (isAndroid && Address.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+            Set(AndroidDefault);
     }
 
     public bool Set(string value)
