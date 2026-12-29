@@ -4,7 +4,6 @@ using System.Text.Json;
 using CreateInvoiceSystem.Frontend.Models;
 using CreateInvoiceSystem.Frontend.Services;
 using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 using Moq;
 
 namespace CreateInvoiceSystem.BuildTests.Unit;
@@ -21,7 +20,7 @@ public class FrontendJsonTests
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
         var service = new ClientService(new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") },
-            Mock.Of<IJSRuntime>());
+            Mock.Of<IFileDownloadService>());
 
         await service.UpdateClientAsync(new ClientDto
         {
@@ -50,7 +49,7 @@ public class FrontendJsonTests
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
         var service = new ProductService(new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") },
-            Mock.Of<IJSRuntime>(), Mock.Of<NavigationManager>());
+            Mock.Of<IFileDownloadService>(), Mock.Of<NavigationManager>());
 
         await service.UpdateProductAsync(new ProductDto { ProductId = 3, Name = "Product", Value = null });
 
@@ -67,7 +66,7 @@ public class FrontendJsonTests
             Content = new StringContent("{\"IsConfigured\":true}", Encoding.UTF8, "application/json")
         }));
         var service = new KsefService(new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") },
-            Mock.Of<IJSRuntime>());
+            Mock.Of<IFileDownloadService>());
 
         Assert.True(await service.IsConfiguredAsync());
     }

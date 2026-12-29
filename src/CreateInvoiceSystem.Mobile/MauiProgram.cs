@@ -1,6 +1,5 @@
 ﻿using CreateInvoiceSystem.Mobile.Services;
 using Microsoft.Extensions.Logging;
-using Microsoft.JSInterop;
 using Microsoft.AspNetCore.Components;
 using WebServices = CreateInvoiceSystem.Frontend.Services;
 
@@ -44,11 +43,18 @@ public static class MauiProgram
             return new ProtectedClient(new HttpClient(handler) { BaseAddress = raw.BaseAddress, Timeout = raw.Timeout });
         });
         builder.Services.AddSingleton(sp => sp.GetRequiredService<ProtectedClient>().Client);
-        builder.Services.AddSingleton(sp => new WebServices.InvoiceService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>()));
-        builder.Services.AddSingleton(sp => new WebServices.ClientService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>()));
-        builder.Services.AddSingleton(sp => new WebServices.ProductService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>(), sp.GetRequiredService<NavigationManager>()));
+        builder.Services.AddSingleton<WebServices.IFileDownloadService>(_ =>
+            new MobileFileDownloadService(FileSystem.CacheDirectory, (path, contentType) =>
+                MainThread.InvokeOnMainThreadAsync(() => Share.Default.RequestAsync(new ShareFileRequest
+                {
+                    Title = Path.GetFileName(path),
+                    File = new ShareFile(path, contentType)
+                }))));
+        builder.Services.AddSingleton(sp => new WebServices.InvoiceService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<WebServices.IFileDownloadService>()));
+        builder.Services.AddSingleton(sp => new WebServices.ClientService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<WebServices.IFileDownloadService>()));
+        builder.Services.AddSingleton(sp => new WebServices.ProductService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<WebServices.IFileDownloadService>(), sp.GetRequiredService<NavigationManager>()));
         builder.Services.AddSingleton(sp => new WebServices.NbpService(sp.GetRequiredService<RawClient>().Client));
-        builder.Services.AddSingleton(sp => new WebServices.KsefService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<IJSRuntime>()));
+        builder.Services.AddSingleton(sp => new WebServices.KsefService(sp.GetRequiredService<ProtectedClient>().Client, sp.GetRequiredService<WebServices.IFileDownloadService>()));
         builder.Services.AddSingleton<WebServices.IUserAccountDeletion, MobileAccountDeletionService>();
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

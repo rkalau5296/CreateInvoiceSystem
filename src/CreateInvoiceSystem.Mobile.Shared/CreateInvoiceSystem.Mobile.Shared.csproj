@@ -16,6 +16,7 @@
     <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ProductService.cs" Link="Services\ProductService.cs" />
     <Compile Include="..\CreateInvoiceSystem.Frontend\Services\NbpService.cs" Link="Services\NbpService.cs" />
     <Compile Include="..\CreateInvoiceSystem.Frontend\Services\IUserAccountDeletion.cs" Link="Services\IUserAccountDeletion.cs" />
+    <Compile Include="..\CreateInvoiceSystem.Frontend\Services\IFileDownloadService.cs" Link="Services\IFileDownloadService.cs" />
     <Compile Include="..\CreateInvoiceSystem.Frontend\Services\KsefService.cs" Link="Services\KsefService.cs" />
     <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ApiException.cs" Link="Services\ApiException.cs" />
     <Compile Include="..\CreateInvoiceSystem.Frontend\Services\ApiExceptionExtensions.cs" Link="Services\ApiExceptionExtensions.cs" />

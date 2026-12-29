@@ -23,6 +23,7 @@ public class FrontendLayoutTests
         services.AddLogging();
         services.AddSingleton<NavigationManager, TestNavigationManager>();
         services.AddSingleton(Mock.Of<IJSRuntime>());
+        services.AddSingleton(Mock.Of<IFileDownloadService>());
         services.AddSingleton(new HttpClient(new InvoiceListHandler()) { BaseAddress = new Uri("https://example.test/") });
         services.AddSingleton<InvoiceService>();
         await using var provider = services.BuildServiceProvider();

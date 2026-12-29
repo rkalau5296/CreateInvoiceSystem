@@ -22,6 +22,7 @@ public class MobileSharedPagesTests
         services.AddLogging();
         services.AddSingleton<NavigationManager, TestNavigation>();
         services.AddSingleton(Mock.Of<IJSRuntime>());
+        services.AddSingleton(Mock.Of<WebServices.IFileDownloadService>());
         services.AddSingleton(Mock.Of<WebServices.IUserAccountDeletion>());
         services.AddSingleton(new HttpClient(new StubHandler()) { BaseAddress = new Uri("https://example.test/") });
         services.AddSingleton<WebServices.InvoiceService>();
