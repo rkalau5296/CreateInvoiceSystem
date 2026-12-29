@@ -13,6 +13,9 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
+    <script>
+        window.confirmAction = message => window.confirm(message);
+    </script>
 </head>
 
 <body>
@@ -38,7 +41,6 @@
         });
     </script>
     <script>
-        window.confirmAction = message => window.confirm(message);
         window.downloadFile = (fileName, contentType, content) => {
             const file = new Blob([content], { type: contentType });
             const exportUrl = URL.createObjectURL(file);
