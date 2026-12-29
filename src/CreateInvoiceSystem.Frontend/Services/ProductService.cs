@@ -1,6 +1,5 @@
 ﻿using CreateInvoiceSystem.Frontend.Models;
 using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
@@ -9,13 +8,13 @@ namespace CreateInvoiceSystem.Frontend.Services
     public class ProductService
     {
         private readonly HttpClient _http;
-        private readonly IJSRuntime _js;
+        private readonly IFileDownloadService _downloads;
         private readonly NavigationManager _navigationManager;
 
-        public ProductService(HttpClient http, IJSRuntime js, NavigationManager navigationManager)
+        public ProductService(HttpClient http, IFileDownloadService downloads, NavigationManager navigationManager)
         {
             _http = http;
-            _js = js;
+            _downloads = downloads;
             _navigationManager = navigationManager;
         }
 
@@ -32,13 +31,8 @@ namespace CreateInvoiceSystem.Frontend.Services
 
             if (response.IsSuccessStatusCode)
             {
-                return await response.Content.ReadFromJsonAsync(FrontendJsonContext.Default.GetProductsResponse) ?? new GetProductsResponse();
-            }
-
-            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                _navigationManager.NavigateTo("/login");
-                return new GetProductsResponse();
+                return await response.Content.ReadFromJsonAsync(FrontendJsonContext.Default.GetProductsResponse)
+                    ?? throw new InvalidDataException("API zwróciło pustą listę produktów.");
             }
 
             await response.EnsureSuccessOrThrowApiExceptionAsync();
@@ -93,7 +87,7 @@ namespace CreateInvoiceSystem.Frontend.Services
             if (response.IsSuccessStatusCode)
             {
                 var fileBytes = await response.Content.ReadAsByteArrayAsync();
-                await _js.InvokeVoidAsync("downloadFile", "produkty.csv", "text/csv", fileBytes);
+                await _downloads.DownloadAsync("produkty.csv", "text/csv", fileBytes);
             }
             else
             {

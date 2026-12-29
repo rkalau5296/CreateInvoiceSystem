@@ -85,6 +85,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CreateInvoiceSystem.Modules
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CreateInvoiceSystem.Modules.Ksef.Persistence", "src\Modules\CreateInvoiceSystem.Modules.Ksef.Persistence\CreateInvoiceSystem.Modules.Ksef.Persistence.csproj", "{D5799165-0EC6-445D-7217-049480587C68}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CreateInvoiceSystem.Mobile", "src\CreateInvoiceSystem.Mobile\CreateInvoiceSystem.Mobile.csproj", "{7F189A7F-AA0F-B000-5050-7DB806FBDE20}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -407,6 +409,24 @@ Global
 		{D5799165-0EC6-445D-7217-049480587C68}.Release|x64.Build.0 = Release|Any CPU
 		{D5799165-0EC6-445D-7217-049480587C68}.Release|x86.ActiveCfg = Release|Any CPU
 		{D5799165-0EC6-445D-7217-049480587C68}.Release|x86.Build.0 = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|x64.Build.0 = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|x64.Deploy.0 = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|x86.Build.0 = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Debug|x86.Deploy.0 = Debug|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|x64.ActiveCfg = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|x64.Build.0 = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|x64.Deploy.0 = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|x86.ActiveCfg = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|x86.Build.0 = Release|Any CPU
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20}.Release|x86.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -447,6 +467,7 @@ Global
 		{188F90B1-B0AC-4D7E-9068-0A3CC166F2C9} = {94FD03D1-4863-40CE-ADDB-C875AD9766D6}
 		{F0FDB746-9280-1661-F2EB-D41EE4E61148} = {188F90B1-B0AC-4D7E-9068-0A3CC166F2C9}
 		{D5799165-0EC6-445D-7217-049480587C68} = {188F90B1-B0AC-4D7E-9068-0A3CC166F2C9}
+		{7F189A7F-AA0F-B000-5050-7DB806FBDE20} = {A4E17868-8DB5-4AF3-ADED-8297D6F87DA1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {9B0B660D-CCA3-49AF-9023-8C1BC503EE00}

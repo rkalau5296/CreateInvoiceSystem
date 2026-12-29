@@ -1,5 +1,4 @@
 ﻿using CreateInvoiceSystem.Frontend.Models;
-using Microsoft.JSInterop;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
@@ -8,12 +7,12 @@ namespace CreateInvoiceSystem.Frontend.Services
     public class ClientService
     {
         private readonly HttpClient _http;
-        private readonly IJSRuntime _js;
+        private readonly IFileDownloadService _downloads;
 
-        public ClientService(HttpClient http, IJSRuntime js)
+        public ClientService(HttpClient http, IFileDownloadService downloads)
         {
             _http = http;
-            _js = js;
+            _downloads = downloads;
         }
 
         public async Task<GetClientsResponse> GetClientsAsync(int pageNumber, int pageSize, string? searchTerm = null)
@@ -23,11 +22,10 @@ namespace CreateInvoiceSystem.Frontend.Services
                 url += $"&SearchTerm={Uri.EscapeDataString(searchTerm)}";
 
             using var response = await _http.GetAsync(url);
-            if (!response.IsSuccessStatusCode)
-                return new GetClientsResponse { Data = new List<ClientDto>(), TotalCount = 0 };
+            await response.EnsureSuccessOrThrowApiExceptionAsync();
 
             return await response.Content.ReadFromJsonAsync(FrontendJsonContext.Default.GetClientsResponse)
-                   ?? new GetClientsResponse { Data = new List<ClientDto>(), TotalCount = 0 };
+                   ?? throw new InvalidDataException("API zwróciło pustą listę klientów.");
         }
 
         public class GetClientsResponse
@@ -88,7 +86,7 @@ namespace CreateInvoiceSystem.Frontend.Services
             if (response.IsSuccessStatusCode)
             {
                 var fileBytes = await response.Content.ReadAsByteArrayAsync();
-                await _js.InvokeVoidAsync("downloadFile", "klienci.csv", "text/csv", fileBytes);
+                await _downloads.DownloadAsync("klienci.csv", "text/csv", fileBytes);
             }
             else
             {

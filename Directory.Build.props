@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-	  <TargetFramework>net10.0</TargetFramework>	  
+	  <TargetFramework Condition="'$(MSBuildProjectName)' != 'CreateInvoiceSystem.Mobile'">net10.0</TargetFramework>  
       <Nullable>enable</Nullable>
       <_TrimmerShowRedundantSuppressions>true</_TrimmerShowRedundantSuppressions>
       <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>

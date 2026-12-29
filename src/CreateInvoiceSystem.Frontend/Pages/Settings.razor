@@ -5,7 +5,7 @@
 @using CreateInvoiceSystem.Frontend.Services
 @inject HttpClient Http
 @inject IJSRuntime JSRuntime
-@inject UserService UserService
+@inject IUserAccountDeletion UserAccountDeletion
 @inject KsefService KsefService
 @inject NavigationManager Navigation
 
@@ -191,6 +191,8 @@
                     OnConfirm="HandleDeleteConfirmed" />
 
 @code {
+    [Parameter] public EventCallback OnMobileAccountDeleted { get; set; }
+
     private UpdateUserDto? userModel;
     private bool isSubmitting = false;
     private bool showDeleteModal = false;
@@ -456,13 +458,20 @@
 
         try
         {
-            await UserService.DeleteUserAccountAsync(userModel.UserId);
-            statusMessage = "Konto zostało usunięte.";
-            statusClass = "alert-success";
-            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "authToken");
-            await JSRuntime.InvokeVoidAsync("sessionStorage.removeItem", "authToken");
-            await Task.Delay(300);
-            Navigation.NavigateTo("/login");
+            await UserAccountDeletion.DeleteUserAccountAsync(userModel.UserId);
+            if (OnMobileAccountDeleted.HasDelegate)
+            {
+                await OnMobileAccountDeleted.InvokeAsync();
+            }
+            else
+            {
+                statusMessage = "Konto zostało usunięte.";
+                statusClass = "alert-success";
+                await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "authToken");
+                await JSRuntime.InvokeVoidAsync("sessionStorage.removeItem", "authToken");
+                await Task.Delay(300);
+                Navigation.NavigateTo("/login");
+            }
         }
         catch (ApiException aex)
         {

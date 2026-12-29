@@ -2,6 +2,7 @@
 
 public class InvoicePositionDto
 {
+    public int InvoicePositionId { get; set; }
     public int InvoiceId { get; set; }
     public int? ProductId { get; set; }
     public int Quantity { get; set; } = 1;
@@ -10,4 +11,5 @@ public class InvoicePositionDto
     public ProductDto Product { get; set; } = new();
     public string ProductDescription { get; set; } = string.Empty;
     public string VatRate { get; set; } = "23%";
+    public string UnitOfMeasure { get; set; } = "szt.";
 }

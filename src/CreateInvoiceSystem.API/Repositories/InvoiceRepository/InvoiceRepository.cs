@@ -88,13 +88,13 @@ public class InvoiceRepository(IDbContext db) : IInvoiceRepository
         return InvoiceMapper.MapClient(clientEntity.client, clientEntity.address);
     }
 
-    public async Task<Client> GetClientByIdAsync(int? clientId, CancellationToken cancellationToken)
+    public async Task<Client> GetClientByIdAsync(int? clientId, int userId, CancellationToken cancellationToken)
     {
         if (clientId == null)
             throw new ArgumentNullException(nameof(clientId));
 
         var client = await _db.Set<ClientEntity>()
-            .AsNoTracking().SingleOrDefaultAsync(c => c.ClientId == clientId, cancellationToken)
+            .AsNoTracking().SingleOrDefaultAsync(c => c.ClientId == clientId && c.UserId == userId, cancellationToken)
             ?? throw new InvalidOperationException($"Client with ID {clientId} not found.");
 
         var address = await _db.Set<AddressEntity>()
@@ -199,9 +199,9 @@ public class InvoiceRepository(IDbContext db) : IInvoiceRepository
         return InvoiceMapper.MapProduct(product);
     }
 
-    public async Task<Product> GetProductByIdAsync(int productId, CancellationToken cancellationToken)
+    public async Task<Product> GetProductByIdAsync(int productId, int userId, CancellationToken cancellationToken)
     {
-        var product = await _db.Set<ProductEntity>().AsNoTracking().SingleOrDefaultAsync(p => p.ProductId == productId, cancellationToken);
+        var product = await _db.Set<ProductEntity>().AsNoTracking().SingleOrDefaultAsync(p => p.ProductId == productId && p.UserId == userId, cancellationToken);
 
         if (product == null)
             return null!;

@@ -150,7 +150,8 @@
                     </div>
                 </div>
 
-                <div class="table-responsive mb-4">
+                <div class="compact-list-card">
+                <div class="table-responsive mb-4" tabindex="0" role="region" aria-label="Pozycje faktury">
                     <table class="table table-hover border align-middle">
                         <thead class="table-light">
                             <tr>
@@ -168,23 +169,24 @@
                             {
                                 var totals = CalculateLineTotals(pos);
                                 <tr>
-                                    <td class="text-center text-muted">@index</td>
-                                    <td>
+                                    <td class="text-center text-muted" data-label="Lp.">@index</td>
+                                    <td class="compact-list-wide" data-label="Produkt / Usługa">
                                         <div class="fw-bold">@pos.ProductName</div>
                                         @if (!string.IsNullOrEmpty(pos.ProductDescription))
                                         {
                                             <div class="small text-muted">@pos.ProductDescription</div>
                                         }
                                     </td>
-                                    <td class="text-center">@pos.Quantity</td>
-                                    <td class="text-end">@pos.ProductValue?.ToString("N2") PLN</td>
-                                    <td class="text-center">@pos.VatRate</td>
-                                    <td class="text-end">@totals.VatAmount.ToString("N2") PLN</td>
-                                    <td class="text-end fw-bold">@totals.GrossAmount.ToString("N2") PLN</td>
+                                    <td class="text-center" data-label="Ilość">@pos.Quantity</td>
+                                    <td class="text-end" data-label="Cena netto">@pos.ProductValue?.ToString("N2") PLN</td>
+                                    <td class="text-center" data-label="VAT">@pos.VatRate</td>
+                                    <td class="text-end" data-label="Kwota VAT">@totals.VatAmount.ToString("N2") PLN</td>
+                                    <td class="text-end fw-bold" data-label="Wartość brutto">@totals.GrossAmount.ToString("N2") PLN</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
+                </div>
                 </div>
 
                 <div class="row pt-3">
@@ -357,7 +359,7 @@
             _statusVersion++;
             _ksefError = null;
             if (_ksefStatus?.Status == 4 &&
-                !await JS.InvokeAsync<bool>("confirm", "KSeF odrzucił fakturę. Czy chcesz wysłać ją ponownie?"))
+                !await JS.InvokeAsync<bool>("confirmAction", "KSeF odrzucił fakturę. Czy chcesz wysłać ją ponownie?"))
                 return;
             if (token.IsCancellationRequested) return;
             await KsefService.SendInvoiceAsync(invoiceId);
@@ -456,7 +458,7 @@
     {
         if (_invoice == null || _isCloning) return;
 
-        var confirmed = await JS.InvokeAsync<bool>("confirm",
+        var confirmed = await JS.InvokeAsync<bool>("confirmAction",
             $"Wystawić nową fakturę na podstawie {_invoice.Title}? Otrzyma kolejny numer i dzisiejsze daty.");
         if (!confirmed) return;
 

@@ -4,6 +4,8 @@
 @using CreateInvoiceSystem.Frontend.Components
 @using System.Globalization
 @inject ProductService ProductService
+@inject IJSRuntime JS
+@implements IDisposable
 
 <div class="container-fluid">
     <h3 class="mb-4">Zarządzanie Produktami</h3>
@@ -37,7 +39,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 text-end">
+        <div class="col-md-6 text-end list-toolbar-actions">
             <button class="btn btn-outline-secondary me-2" @onclick="ExportToCsv">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Eksportuj CSV
             </button>
@@ -94,9 +96,11 @@
         </div>
     }
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm compact-list-card">
         <div class="card-header bg-light">Twoja lista produktów</div>
         <div class="card-body p-0">
+            @if (!_pageErrorIsError || _products is not null)
+            {
             <DataTable Items="_products" Cols="4" TableClass="table table-hover mb-0" HeaderClass="table-dark" KeySelector="p => p.ProductId" NoItemsMessage="Brak produktów w bazie.">
                 <HeaderTemplate>
                     <tr>
@@ -110,7 +114,7 @@
                 <RowTemplate Context="p">
                     @if (_editingProductId == p.ProductId)
                     {
-                        <td colspan="4" class="p-2">
+                        <td colspan="4" class="p-2 compact-list-wide">
                             <div class="editing-grid">
                                 <div>
                                     <SimpleTextInput Value="@_editName"
@@ -145,10 +149,10 @@
                     }
                     else
                     {
-                        <td class="align-middle"><strong>@p.Name</strong></td>
-                        <td class="align-middle text-truncate" style="max-width: 300px;">@p.Description</td>
-                        <td class="align-middle text-end">@p.Value?.ToString("N2") PLN</td>
-                        <td class="text-center align-middle">
+                        <td class="align-middle compact-list-wide" data-label="Nazwa"><strong>@p.Name</strong></td>
+                        <td class="align-middle text-truncate compact-list-wide" style="max-width: 300px;" data-label="Opis">@p.Description</td>
+                        <td class="align-middle text-end" data-label="Cena">@p.Value?.ToString("N2") PLN</td>
+                        <td class="text-center align-middle compact-list-wide" data-label="Akcje">
                             <div class="d-flex justify-content-center gap-2">
                                 <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="() => StartEdit(p)">
                                     <i class="bi bi-pencil-square me-1"></i> Edytuj
@@ -161,6 +165,7 @@
                     }
                 </RowTemplate>
             </DataTable>
+            }
         </div>
     </div>
 </div>
@@ -188,13 +193,13 @@
     }
 </style>
 
-<Pagination ItemsOnPageCount="@(_products?.Count ?? 0)"
+<div class="list-pagination"><Pagination ItemsOnPageCount="@(_products?.Count ?? 0)"
             TotalItems="@_totalCount"
             CurrentPage="@_currentPage"
             CurrentPageChanged="ChangePage"
             PageSize="@_pageSize"
             PageSizeChanged="ChangePageSize"
-            ItemLabel="produktów" />
+            ItemLabel="produktów" /></div>
 
 @code {
     private List<ProductDto>? _products;
@@ -252,11 +257,20 @@
 
     private async Task LoadData()
     {
-        var response = await ProductService.GetProductsAsync(_currentPage, _pageSize, _searchTerm);
-        _products = response.Data;
-        _totalCount = response.TotalCount;
-        _pageErrorMessage = null;
-        _pageErrorIsError = false;
+        try
+        {
+            var response = await ProductService.GetProductsAsync(_currentPage, _pageSize, _searchTerm);
+            _products = response.Data;
+            _totalCount = response.TotalCount;
+            _pageErrorMessage = null;
+            _pageErrorIsError = false;
+        }
+        catch (Exception ex)
+        {
+            _products = null;
+            _pageErrorMessage = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message);
+            _pageErrorIsError = true;
+        }
         StateHasChanged();
     }
 
@@ -331,11 +345,13 @@
 
     private async Task HandleDelete(int productId)
     {
+        if (!await JS.InvokeAsync<bool>("confirmAction", "Czy na pewno usunąć produkt?")) return;
         try
         {
             await ProductService.DeleteProductAsync(productId);
             await LoadData();
         }
+
         catch (ApiException aex)
         {
             var userMessage = aex.GetUserMessage();
@@ -354,6 +370,8 @@
             StateHasChanged();
         }
     }
+
+    public void Dispose() => _searchTimer?.Dispose();
 
     private void StartEdit(ProductDto product)
     {

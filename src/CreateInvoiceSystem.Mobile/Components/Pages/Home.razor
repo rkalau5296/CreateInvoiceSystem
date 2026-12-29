@@ -1,0 +1,198 @@
+﻿@page "/"
+@layout LoginLayout
+@using System.Net
+@using CreateInvoiceSystem.Mobile.Models
+@using CreateInvoiceSystem.Mobile.Services
+@using CreateInvoiceSystem.Mobile.Components.Layout
+@using Microsoft.Extensions.Logging
+@inject LoginService LoginService
+@inject TokenStore TokenStore
+@inject ApiEndpoint ApiEndpoint
+@inject ILogger<Home> Logger
+
+@if (_loggedIn)
+{
+    <LayoutView Layout="typeof(MainLayout)">
+        <CreateInvoiceSystem.Frontend.Pages.Dashboard />
+    </LayoutView>
+}
+else
+{
+    <main class="container py-4">
+        <div class="mx-auto" style="max-width: 420px;">
+            <h1 class="h3 text-center mb-4">CreateInvoiceSystem</h1>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h2 class="h4 mb-0 text-center">Logowanie</h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <form @onsubmit="HandleLoginAsync" @onsubmit:preventDefault="true">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="email">Email</label>
+                            <input id="email" type="email" class="form-control"
+                                   placeholder="email@przyklad.pl"
+                                   autocomplete="username"
+                                   @bind="_email" @bind:event="oninput"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="password">Hasło</label>
+                            <input id="password" type="password" class="form-control"
+                                   autocomplete="current-password"
+                                   @bind="_password" @bind:event="oninput"
+                                   required />
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input id="rememberMe" type="checkbox" class="form-check-input"
+                                   @bind="_rememberMe" />
+                            <label class="form-check-label" for="rememberMe">Zapamiętaj mnie</label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg"
+                                    disabled="@(_isBusy || _loggedIn || ApiEndpoint.Address is null)">
+                                @(_isBusy ? "Proszę czekać..." : "Zaloguj")
+                            </button>
+                        </div>
+                    </form>
+
+                    @if (!string.IsNullOrWhiteSpace(_status))
+                    {
+                        <div class="alert mt-3 mb-0 @(_isError ? "alert-danger" : _isInfo ? "alert-info" : "alert-success")"
+                             role="@(_isError ? "alert" : "status")">
+                            @_status
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+}
+
+@code {
+    private string _email = "";
+    private string _password = "";
+    private string _status = "";
+    private bool _rememberMe;
+    private bool _isBusy;
+    private bool _isError;
+    private bool _isInfo;
+    private bool _loggedIn;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isBusy = true;
+
+        try
+        {
+            if (ApiEndpoint.Address is null)
+            {
+                _isError = true;
+                _status = "Adres API nie jest skonfigurowany w aplikacji. Skontaktuj się z administratorem.";
+                return;
+            }
+            var currentSession = await TokenStore.GetAsync();
+            var result = currentSession is not null && !TokenStore.IsPersistent
+                ? SessionRestoreResult.Restored
+                : await LoginService.RestoreSavedSessionAsync();
+
+            if (result == SessionRestoreResult.Restored)
+            {
+                _rememberMe = true;
+                _loggedIn = true;
+                _status = "Przywrócono zapisaną sesję.";
+            }
+            else if (result == SessionRestoreResult.Expired)
+            {
+                _isError = true;
+                _status = "Zapisana sesja wygasła. Zaloguj się ponownie.";
+            }
+            else if (result == SessionRestoreResult.NoSavedSession)
+            {
+                _isInfo = true;
+                _status = "Nie znaleziono zapisanej sesji. Zaloguj się ponownie.";
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Nie udało się sprawdzić zapisanej sesji.");
+            _isError = true;
+            _status = ex.StatusCode is { } code
+                ? $"Nie udało się sprawdzić sesji (HTTP {(int)code}). Zaloguj się ponownie."
+                : "Nie udało się połączyć z API. Zapisana sesja nie została usunięta.";
+        }
+        catch (TaskCanceledException ex)
+        {
+            Logger.LogWarning(ex, "Przekroczono czas oczekiwania podczas przywracania sesji.");
+            _isError = true;
+            _status = "Przekroczono czas oczekiwania. Zapisana sesja nie została usunięta.";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Nie udało się przywrócić zapisanej sesji.");
+            _isError = true;
+            _status = "Nie udało się przywrócić zapisanej sesji. Sprawdź dziennik aplikacji.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task HandleLoginAsync()
+    {
+        if (_isBusy || _loggedIn)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        _isError = false;
+        _isInfo = false;
+        _status = "";
+
+        try
+        {
+            var request = new LoginRequest(
+                new LoginUserDto(_email.Trim(), _password, _rememberMe));
+
+            await LoginService.LoginAsync(request);
+
+            _password = "";
+            _loggedIn = true;
+            _status = "Zalogowano.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            _isError = true;
+            _status = "Nie udało się zalogować. Sprawdź dane i aktywację konta.";
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "Błąd połączenia podczas logowania.");
+            _isError = true;
+            _status = ex.StatusCode is { } code
+                ? $"Serwer zwrócił błąd HTTP {(int)code}."
+                : "Nie udało się połączyć z API.";
+        }
+        catch (TaskCanceledException)
+        {
+            _isError = true;
+            _status = "Przekroczono czas oczekiwania na odpowiedź.";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Nie udało się dokończyć logowania.");
+            _isError = true;
+            _status = "Nie udało się dokończyć logowania. Sprawdź dziennik aplikacji.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}

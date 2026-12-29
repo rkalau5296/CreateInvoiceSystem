@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CreateInvoiceSystem.Mobile</title>
+    <base href="/" />
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="CreateInvoiceSystem.Mobile.styles.css" />
+    <link rel="icon" href="data:,">
+</head>
+
+<body>
+
+    <div class="status-bar-safe-area"></div>
+
+    <div id="app">Loading...</div>
+
+    <div id="blazor-error-ui" data-nosnippet>
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+
+    <script>
+        let mobileBridge;
+        window.setMobileBridge = bridge => { mobileBridge = bridge; };
+        window.confirmAction = message => mobileBridge.invokeMethodAsync("ConfirmAsync", message);
+        window.downloadFile = async (name, type, content) => {
+            const bytes = content instanceof Uint8Array ? content : new Uint8Array(content);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i += 32768)
+                binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+            await mobileBridge.invokeMethodAsync("ShareFileAsync", name, btoa(binary));
+        };
+        window.downloadFileFromStream = async (name, stream) =>
+            window.downloadFile(name, "application/octet-stream", new Uint8Array(await stream.arrayBuffer()));
+    </script>
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+
+</body>
+
+</html>

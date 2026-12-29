@@ -66,34 +66,36 @@
 
             @foreach (var table in _allTables)
             {
-                <div class="card mb-3 border">
+                <div class="card mb-3 border compact-list-card">
                     <div class="card-header bg-dark text-white d-flex justify-content-between py-1">
                         <span>Tabela: @table.Table</span>
                         <span>Data publikacji: @(string.IsNullOrEmpty(table.EffectiveDate) ? "Brak daty" : table.EffectiveDate)</span>
                     </div>
-                    <table class="table table-hover mb-0 bg-white">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Waluta</th>
-                                <th>Kod</th>
-                                <th class="text-end">Kurs (Bid)</th>
-                                <th class="text-end">Kurs (Mid)</th>
-                                <th class="text-end">Kurs (Ask)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var rate in table.Rates ?? new())
-                            {
+                    <div class="table-responsive" tabindex="0" role="region" aria-label="Kursy walut NBP">
+                        <table class="table table-hover mb-0 bg-white">
+                            <thead class="table-light">
                                 <tr>
-                                    <td>@(string.IsNullOrEmpty(rate.Currency) ? table.Currency : rate.Currency)</td>
-                                    <td><span class="badge bg-secondary">@(string.IsNullOrEmpty(rate.Code) ? table.Code : rate.Code)</span></td>
-                                    <td class="text-end fw-bold">@((rate.Bid is double b ? b.ToString("F4") : "-"))</td>
-                                    <td class="text-end fw-bold">@((rate.Mid.ToString("F4")))</td>
-                                    <td class="text-end fw-bold">@((rate.Ask is double a ? a.ToString("F4") : "-"))</td>
-                            </tr>
-                                        }
-                        </tbody>
-                    </table>
+                                    <th>Waluta</th>
+                                    <th>Kod</th>
+                                    <th class="text-end">Kurs (Bid)</th>
+                                    <th class="text-end">Kurs (Mid)</th>
+                                    <th class="text-end">Kurs (Ask)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rate in table.Rates ?? new())
+                                {
+                                    <tr>
+                                        <td class="compact-list-wide" data-label="Waluta">@(string.IsNullOrEmpty(rate.Currency) ? table.Currency : rate.Currency)</td>
+                                        <td data-label="Kod"><span class="badge bg-secondary">@(string.IsNullOrEmpty(rate.Code) ? table.Code : rate.Code)</span></td>
+                                        <td class="text-end fw-bold" data-label="Kurs (Bid)">@((rate.Bid is double b ? b.ToString("F4") : "-"))</td>
+                                        <td class="text-end fw-bold" data-label="Kurs (Mid)">@((rate.Mid.ToString("F4")))</td>
+                                        <td class="text-end fw-bold" data-label="Kurs (Ask)">@((rate.Ask is double a ? a.ToString("F4") : "-"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             }
         </div>

@@ -132,7 +132,8 @@
             </div>
 
             <h5 class="mb-3 text-secondary">Pozycje na fakturze</h5>
-            <div class="table-responsive">
+            <div class="compact-list-card">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Pozycje faktury">
                 <table class="table table-bordered align-middle">
                     <thead class="table-dark">
                         <tr>
@@ -152,8 +153,8 @@
                             var pos = _positions[i];
                             var idx = i;
                             <tr @key="pos.Id">
-                                <td>@(idx + 1)</td>
-                                <td>
+                                <td data-label="Lp.">@(idx + 1)</td>
+                                <td class="compact-list-wide" data-label="Produkt / Usługa">
                                     <SimpleTextInput Value="@pos.ProductName"
                                                      ValueChanged="async v => { pos.ProductName = v; TouchPos(pos, nameof(pos.ProductName)); await OnProductInputAsync(pos, v); }"
                                                      IsActive="@IsActivePos(pos, nameof(pos.ProductName))"
@@ -165,22 +166,22 @@
                                                   @oninput="e => pos.ProductDescription = e.Value?.ToString() ?? string.Empty">@pos.ProductDescription</textarea>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Ilość">
                                     <SimpleIntInput Value="@pos.Quantity"
                                                     ValueChanged="v => { pos.Quantity = v; TouchPos(pos, nameof(pos.Quantity)); }"
                                                     IsActive="@IsActivePos(pos, nameof(pos.Quantity))"
                                                     Min="1"
                                                     ErrorMessage="Ilość jest wymagana" />
                                 </td>
-                                <td>
+                                <td data-label="Cena netto">
                                     <SimpleDecimalInput Value="@pos.ProductValue"
-                                                        ValueChanged="v => { pos.ProductValue = v; TouchPos(pos, nameof(pos.ProductValue)); }"
+                                                        ValueChanged="v => { pos.ProductValue = v; pos.ProductId = null; TouchPos(pos, nameof(pos.ProductValue)); }"
                                                         StringValue="@pos.ProductValueString"
                                                         StringValueChanged="s => pos.ProductValueString = s"
                                                         IsActive="@IsActivePos(pos, nameof(pos.ProductValue))"
                                                         ErrorMessage="Cena produktu jest wymagana" />
                                 </td>
-                                <td>
+                                <td data-label="VAT">
                                     <select class="form-select" @onchange="e => OnVatChanged(pos, e)">
                                         <option value="23%" selected="@(pos.VatRate == "23%")">23%</option>
                                         <option value="8%" selected="@(pos.VatRate == "8%")">8%</option>
@@ -189,9 +190,9 @@
                                         <option value="0%" selected="@(pos.VatRate == "0%")">0%</option>
                                     </select>
                                 </td>
-                                <td class="text-end">@CalcVat(pos).ToString("N2")</td>
-                                <td class="fw-bold text-end">@CalcGross(pos).ToString("N2")</td>
-                                <td class="text-center">
+                                <td class="text-end" data-label="Kwota VAT">@CalcVat(pos).ToString("N2")</td>
+                                <td class="fw-bold text-end" data-label="Wartość brutto">@CalcGross(pos).ToString("N2")</td>
+                                <td class="text-center compact-list-wide">
                                     <button type="button" class="btn btn-sm btn-danger px-3 shadow-sm" @onclick="() => _positions.Remove(pos)">
                                         <i class="bi bi-trash me-1"></i> Usuń
                                     </button>
@@ -200,6 +201,7 @@
                         }
                     </tbody>
                 </table>
+            </div>
             </div>
 
             <button type="button" class="btn btn-outline-secondary btn-sm mb-4" @onclick="AddPosition">
@@ -310,10 +312,16 @@
 
     private async Task OnClientInputAsync(string? value)
     {
+        _selectedClientId = null;
         if (!string.IsNullOrWhiteSpace(value))
         {
-            var cResp = await ClientService.GetClientsAsync(1, 20, value);
-            _availableClients = cResp?.Data ?? new();
+            try
+            {
+                var cResp = await ClientService.GetClientsAsync(1, 20, value);
+                if (_clientName != value) return;
+                _availableClients = cResp.Data;
+            }
+            catch (Exception ex) { _errorMessage = ApiExceptionExtensions.SanitizeMessage(ex.Message); return; }
         }
 
         var match = _availableClients.FirstOrDefault(c => c.Name.Equals(value, StringComparison.OrdinalIgnoreCase));
@@ -340,10 +348,16 @@
 
     private async Task OnProductInputAsync(PositionRow pos, string? value)
     {
+        pos.ProductId = null;
         if (!string.IsNullOrWhiteSpace(value))
         {
-            var pResp = await ProductService.GetProductsAsync(1, 20, value);
-            _availableProducts = pResp?.Data ?? new();
+            try
+            {
+                var pResp = await ProductService.GetProductsAsync(1, 20, value);
+                if (pos.ProductName != value) return;
+                _availableProducts = pResp.Data;
+            }
+            catch (Exception ex) { _errorMessage = ApiExceptionExtensions.SanitizeMessage(ex.Message); return; }
         }
 
         var match = _availableProducts.FirstOrDefault(p => p.Name.Equals(value, StringComparison.OrdinalIgnoreCase));

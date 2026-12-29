@@ -4,9 +4,15 @@
 @using CreateInvoiceSystem.Frontend.Components
 @using System.Text.Json
 @inject ClientService ClientService
+@inject IJSRuntime JS
+@implements IDisposable
 
 <div class="container-fluid">
     <h3 class="mb-4">Zarządzanie Klientami</h3>
+    @if (!string.IsNullOrEmpty(_pageError))
+    {
+        <div class="alert alert-danger" role="alert">@_pageError</div>
+    }
 
     <div class="row mb-4 align-items-end">
         <div class="col-md-6">
@@ -30,7 +36,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 text-end">
+        <div class="col-md-6 text-end list-toolbar-actions">
             <button class="btn btn-outline-secondary me-2" @onclick="ExportToCsv">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Eksportuj CSV
             </button>
@@ -119,9 +125,11 @@
         </div>
     }
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm compact-list-card">
         <div class="card-header bg-light">Twoja lista klientów</div>
         <div class="card-body p-0">
+            @if (_pageError is null || _clients is not null)
+            {
             <DataTable Items="_clients" Cols="5" TableClass="table table-hover mb-0" HeaderClass="table-dark" KeySelector="c => c.ClientId" NoItemsMessage="Brak klientów w bazie.">
                 <HeaderTemplate>
                     <tr>
@@ -134,10 +142,10 @@
                 </HeaderTemplate>
 
                 <RowTemplate Context="c">
-                    <td class="align-middle"><strong>@c.Name</strong></td>
-                    <td class="align-middle">@c.Nip</td>
-                    <td class="align-middle">@c.Email</td>
-                    <td class="align-middle small">
+                    <td class="align-middle compact-list-wide" data-label="Nazwa"><strong>@c.Name</strong></td>
+                    <td class="align-middle" data-label="NIP">@c.Nip</td>
+                    <td class="align-middle compact-list-wide" data-label="E-mail">@c.Email</td>
+                    <td class="align-middle small compact-list-wide" data-label="Adres">
                         @if (c.Address != null)
                         {
                             <span>@c.Address.Street @c.Address.Number, @c.Address.PostalCode @c.Address.City</span>
@@ -147,7 +155,7 @@
                             <span class="text-muted">Brak adresu</span>
                         }
                     </td>
-                    <td class="text-center align-middle">
+                    <td class="text-center align-middle compact-list-wide" data-label="Akcje">
                         <div class="d-flex justify-content-center gap-2">
                             <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="() => OpenEditModal(c)">
                                 <i class="bi bi-pencil-square me-1"></i> Edytuj
@@ -159,17 +167,18 @@
                     </td>
                 </RowTemplate>
             </DataTable>
+            }
         </div>
     </div>
 </div>
 
-<Pagination ItemsOnPageCount="@(_clients?.Count ?? 0)"
+<div class="list-pagination"><Pagination ItemsOnPageCount="@(_clients?.Count ?? 0)"
             TotalItems="@_totalCount"
             CurrentPage="@_currentPage"
             CurrentPageChanged="ChangePage"
             PageSize="@_page_size"
             PageSizeChanged="ChangePageSize"
-            ItemLabel="klientów" />
+            ItemLabel="klientów" /></div>
 
 @code {
     private List<ClientDto>? _clients;
@@ -186,6 +195,7 @@
     private HashSet<string> _touched = new();
     private bool _submitAttempted;
     private string? _modalErrorMessage;
+    private string? _pageError;
 
     private void Touch(string field) => _touched.Add(field);
     private bool IsActive(string field) => _submitAttempted || _touched.Contains(field);
@@ -203,16 +213,21 @@
 
     private async Task LoadData()
     {
-        var response = await ClientService.GetClientsAsync(_currentPage, _pageSize, _searchTerm);
-        _clients = response.Data;
-        _totalCount = response.TotalCount;
-
-        if (_clients != null)
+        try
         {
+            var response = await ClientService.GetClientsAsync(_currentPage, _pageSize, _searchTerm);
+            _clients = response.Data;
+            _totalCount = response.TotalCount;
+            _pageError = null;
             foreach (var client in _clients.Where(c => c.Address == null))
             {
                 client.Address = new AddressDto();
             }
+        }
+        catch (Exception ex)
+        {
+            _clients = null;
+            _pageError = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message);
         }
 
         StateHasChanged();
@@ -339,6 +354,7 @@
 
     private async Task HandleDelete(int id)
     {
+        if (!await JS.InvokeAsync<bool>("confirmAction", "Czy na pewno usunąć klienta?")) return;
         try
         {
             await ClientService.DeleteClientAsync(id);
@@ -347,15 +363,21 @@
         catch (ApiException aex)
         {
             var msg = ExtractMessageFromApiException(aex) ?? ApiExceptionExtensions.SanitizeMessage(aex.Message);
-            _modalErrorMessage = msg;
+            _pageError = msg;
         }
         catch (Exception ex)
         {
-            _modalErrorMessage = ApiExceptionExtensions.SanitizeMessage(ex.Message);
+            _pageError = ApiExceptionExtensions.SanitizeMessage(ex.Message);
         }
     }
 
-    private async Task ExportToCsv() => await ClientService.DownloadClientsCsvAsync();
+    private async Task ExportToCsv()
+    {
+        try { await ClientService.DownloadClientsCsvAsync(); }
+        catch (Exception ex) { _pageError = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message); }
+    }
+
+    public void Dispose() => _searchTimer?.Dispose();
 
     private static string? ExtractMessageFromApiException(ApiException aex)
     {
