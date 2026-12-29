@@ -107,6 +107,7 @@
                     </div>
                 </div>
 
+                <div class="compact-list-card">
                 <div class="table-responsive mb-4" tabindex="0" role="region" aria-label="Pozycje faktury">
                     <table class="table table-hover border align-middle">
                         <thead class="table-light">
@@ -133,19 +134,20 @@
                                 @foreach (var line in _invoice.Lines)
                                 {
                                     <tr>
-                                        <td class="text-center text-muted">@line.Number</td>
-                                        <td class="fw-bold">@(!string.IsNullOrWhiteSpace(line.Description) ? line.Description : "—")</td>
-                                        <td class="text-center">
+                                        <td class="text-center text-muted" data-label="Lp.">@line.Number</td>
+                                        <td class="fw-bold compact-list-wide" data-label="Produkt / Usługa">@(!string.IsNullOrWhiteSpace(line.Description) ? line.Description : "—")</td>
+                                        <td class="text-center" data-label="Ilość">
                                             @line.Quantity.ToString("N2") @(line.UnitOfMeasure ?? "")
                                         </td>
-                                        <td class="text-end">@line.UnitPrice.ToString("N2") @_invoice.Currency</td>
-                                        <td class="text-center">@(line.VatRate ?? "—")</td>
-                                        <td class="text-end fw-bold">@line.NetAmount.ToString("N2") @_invoice.Currency</td>
+                                        <td class="text-end" data-label="Cena netto">@line.UnitPrice.ToString("N2") @_invoice.Currency</td>
+                                        <td class="text-center" data-label="VAT">@(line.VatRate ?? "—")</td>
+                                        <td class="text-end fw-bold" data-label="Wartość netto">@line.NetAmount.ToString("N2") @_invoice.Currency</td>
                                     </tr>
                                 }
                             }
                         </tbody>
                     </table>
+                </div>
                 </div>
 
                 <div class="row pt-3">
