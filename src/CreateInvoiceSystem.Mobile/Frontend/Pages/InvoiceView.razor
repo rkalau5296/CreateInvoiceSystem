@@ -1,0 +1,488 @@
+@page "/invoices/view/{Id:int}"
+@using CreateInvoiceSystem.Mobile.Frontend.Models
+@using CreateInvoiceSystem.Mobile.Frontend.Services
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject InvoiceService InvoiceService
+@inject KsefService KsefService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Faktura @_invoice?.Title</PageTitle>
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <button class="btn btn-outline-secondary shadow-sm" @onclick='() => Navigation.NavigateTo("/invoices")'>
+            <i class="bi bi-arrow-left me-1"></i> Powrót do listy
+        </button>
+
+        <div class="btn-group align-items-center">
+            <button class="btn btn-primary shadow-sm"
+                    @onclick="DownloadPdf"
+                    disabled="@(_isLoading || _isDownloading || _invoice == null)">
+                @if (_isDownloading)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Generowanie...</span>
+                }
+                else
+                {
+                    <i class="bi bi-file-pdf me-2"></i>
+                    <span>Pobierz PDF</span>
+                }
+            </button>
+
+            <button class="btn btn-secondary shadow-sm ms-2"
+                    @onclick="CloneInvoice"
+                    title="Wystaw nową fakturę na podstawie tej (kolejny numer, dzisiejsze daty)."
+                    disabled="@(_isLoading || _isCloning || _invoice == null)">
+                @if (_isCloning)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Klonowanie...</span>
+                }
+                else
+                {
+                    <i class="bi bi-files me-2"></i>
+                    <span>Klonuj</span>
+                }
+            </button>
+
+            @if (_ksefStatus != null)
+            {
+                <span class="badge @KsefStatusBadgeClass(_ksefStatus.Status) fs-6 shadow-sm ms-2">
+                    @KsefStatusLabel(_ksefStatus.Status)
+                </span>
+            }
+            @if (_ksefStatus == null || _ksefStatus.Status == 4)
+            {
+                <button class="btn btn-outline-primary shadow-sm ms-2"
+                        @onclick="SendToKsef"
+                        disabled="@(_isLoading || _isSendingToKsef || !_ksefStatusKnown || _invoice == null)">
+                    @if (_isSendingToKsef)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        <span>Wysyłanie...</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-send me-2"></i>
+                        <span>@(_ksefStatus?.Status == 4 ? "Wyślij ponownie do KSeF" : "Wyślij do KSeF")</span>
+                    }
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (_isLoading)
+    {
+        <div class="text-center p-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-3 text-muted">Ładowanie danych faktury...</p>
+        </div>
+    }
+    else if (_errorMessage != null)
+    {
+        <div class="alert alert-danger shadow-sm border-start border-5 border-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @_errorMessage
+        </div>
+    }
+    else if (_invoice != null)
+    {
+        @if (_ksefStatus?.Status is 3 or 4)
+        {
+            <div class="alert alert-danger" role="alert">
+                @if (!string.IsNullOrWhiteSpace(_ksefStatus.ErrorMessage))
+                {
+                    <div><strong>Powód błędu wysyłki do KSeF:</strong> @_ksefStatus.ErrorMessage</div>
+                }
+                @if (_ksefStatus.Status == 3)
+                {
+                    <div>Wynik wysyłki jest niepewny. Sprawdź w KSeF, czy faktura została przyjęta. Edycja, usuwanie i ponowna wysyłka są zablokowane.</div>
+                }
+            </div>
+        }
+        @if (_ksefError != null)
+        {
+            <div class="alert alert-warning" role="alert">@_ksefError</div>
+        }
+        @if (_ksefRefreshError != null)
+        {
+            <div class="alert alert-warning" role="alert">@_ksefRefreshError</div>
+        }
+        <div class="card shadow border-0 rounded-3">
+            <div class="card-header bg-dark text-white p-4">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <p class="mb-0 small opacity-75 text-uppercase fw-lighter">Dokument</p>
+                        <h3 class="mb-0 fw-bold">@_invoice.Title</h3>
+                        <div class="small opacity-75">Data wystawienia: @_invoice.CreatedDate.ToShortDateString()</div>
+                    </div>
+                    <div class="col-sm-5 text-sm-end mt-2 mt-sm-0">
+                        <p class="mb-0 small opacity-75 text-uppercase fw-lighter">Status</p>
+                        <span class="badge bg-success fs-6 shadow-sm">WYSTAWIONA</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <div class="row mb-5 py-4 border-bottom border-top bg-light bg-opacity-50 rounded">
+                    <div class="col-md-6 border-end-md">
+                        <h6 class="text-muted fw-bold text-uppercase small mb-3"><i class="bi bi-building me-2"></i>Sprzedawca</h6>
+                        <h5 class="fw-bold text-primary mb-2">@(_invoice.SellerName ?? "Brak danych")</h5>
+                        <div class="mb-1"><strong>NIP:</strong> @(_invoice.SellerNip ?? "---")</div>
+                        <div class="text-muted small">@(_invoice.SellerAddress ?? "---")</div>
+                        @if (!string.IsNullOrEmpty(_invoice.UserEmail))
+                        {
+                            <div class="text-muted small mt-1"><i class="bi bi-envelope me-1"></i>@_invoice.UserEmail</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6 ps-md-5 mt-4 mt-md-0">
+                        <h6 class="text-muted fw-bold text-uppercase small mb-3"><i class="bi bi-person-badge me-2"></i>Nabywca</h6>
+                        <h5 class="fw-bold mb-2">@(_invoice.ClientName ?? "Brak danych")</h5>
+                        <div class="mb-1"><strong>NIP:</strong> @(_invoice.ClientNip ?? "---")</div>
+                        <div class="text-muted small">@(_invoice.ClientAddress ?? "---")</div>
+                        @if (!string.IsNullOrEmpty(_invoice.ClientEmail))
+                        {
+                            <div class="text-muted small mt-1"><i class="bi bi-envelope me-1"></i>@_invoice.ClientEmail</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="compact-list-card">
+                <div class="table-responsive mb-4" tabindex="0" role="region" aria-label="Pozycje faktury">
+                    <table class="table table-hover border align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 50px">Lp.</th>
+                                <th>Produkt / Usługa</th>
+                                <th class="text-center" style="width: 80px">Ilość</th>
+                                <th class="text-end" style="width: 140px">Cena netto</th>
+                                <th class="text-center" style="width: 80px">VAT</th>
+                                <th class="text-end" style="width: 130px">Kwota VAT</th>
+                                <th class="text-end" style="width: 150px">Wartość brutto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (pos, index) in _invoice.InvoicePositions.Select((p, i) => (p, i + 1)))
+                            {
+                                var totals = CalculateLineTotals(pos);
+                                <tr>
+                                    <td class="text-center text-muted" data-label="Lp.">@index</td>
+                                    <td class="compact-list-wide" data-label="Produkt / Usługa">
+                                        <div class="fw-bold">@pos.ProductName</div>
+                                        @if (!string.IsNullOrEmpty(pos.ProductDescription))
+                                        {
+                                            <div class="small text-muted">@pos.ProductDescription</div>
+                                        }
+                                    </td>
+                                    <td class="text-center" data-label="Ilość">@pos.Quantity</td>
+                                    <td class="text-end" data-label="Cena netto">@pos.ProductValue?.ToString("N2") PLN</td>
+                                    <td class="text-center" data-label="VAT">@pos.VatRate</td>
+                                    <td class="text-end" data-label="Kwota VAT">@totals.VatAmount.ToString("N2") PLN</td>
+                                    <td class="text-end fw-bold" data-label="Wartość brutto">@totals.GrossAmount.ToString("N2") PLN</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+
+                <div class="row pt-3">
+                    <div class="col-lg-7 mb-4 mb-lg-0">
+                        @if (!string.IsNullOrWhiteSpace(_invoice.Comments))
+                        {
+                            <div class="p-3 bg-light rounded border-start border-4 border-primary shadow-sm h-100">
+                                <h6 class="small fw-bold text-muted mb-2 text-uppercase">Uwagi:</h6>
+                                <p class="mb-0 italic">@_invoice.Comments</p>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="p-4 border rounded shadow-sm bg-white border-start-5 border-success">
+                            <h6 class="text-muted fw-bold text-uppercase small mb-3">Podsumowanie płatności</h6>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">Metoda płatności:</span>
+                                <span class="fw-bold">@_invoice.MethodOfPayment</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="small text-muted d-block mb-1">Konto bankowe:</label>
+                                <div class="p-2 bg-light rounded fw-bold font-monospace border text-center small">
+                                    @FormatAccountNumber(_invoice.BankAccountNumber)
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Suma netto:</span>
+                                <span>@_invoice.TotalNet.ToString("N2") PLN</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Suma VAT:</span>
+                                <span>@_invoice.TotalVat.ToString("N2") PLN</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="h5 mb-0 fw-bold">DO ZAPŁATY:</span>
+                                <span class="h4 mb-0 fw-bold text-primary">@_invoice.TotalGross.ToString("N2") PLN</span>
+                            </div>
+
+                            <div class="mt-3 text-center">
+                                <span class="badge bg-danger p-2 px-3">
+                                    <i class="bi bi-calendar-event me-1"></i> Termin płatności: @_invoice.PaymentDate.ToShortDateString()
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light text-center py-3">
+                <small class="text-muted italic">Dokument wygenerowany automatycznie przez system CreateInvoiceSystem.</small>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private InvoiceDto? _invoice;
+    private string? _errorMessage;
+    private bool _isLoading = true;
+    private bool _isDownloading = false;
+    private bool _isCloning = false;
+    private KsefStatusDto? _ksefStatus;
+    private bool _isSendingToKsef = false;
+    private bool _ksefStatusKnown;
+    private string? _ksefError;
+    private string? _ksefRefreshError;
+    private CancellationTokenSource? _refreshCancellation;
+    private int? _loadedId;
+    private int _statusVersion;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == Id) return;
+        _loadedId = Id;
+        _refreshCancellation?.Cancel();
+        _refreshCancellation?.Dispose();
+        _refreshCancellation = new CancellationTokenSource();
+        var token = _refreshCancellation.Token;
+        var invoiceId = Id;
+        _invoice = null;
+        _ksefStatus = null;
+        _ksefStatusKnown = false;
+        _ksefError = null;
+        _ksefRefreshError = null;
+        _isSendingToKsef = false;
+        await LoadInvoiceData(invoiceId, token);
+        if (!token.IsCancellationRequested && _invoice != null)
+            _ = RefreshKsefStatusPeriodically(invoiceId, token);
+    }
+
+    private async Task LoadInvoiceData(int invoiceId, CancellationToken token)
+    {
+        try
+        {
+            _isLoading = true;
+            _errorMessage = null;
+            var invoice = await InvoiceService.GetInvoiceByIdAsync(invoiceId);
+            if (token.IsCancellationRequested) return;
+            _invoice = invoice;
+
+            if (_invoice == null)
+                _errorMessage = "Nie znaleziono faktury o podanym identyfikatorze.";
+            else
+                await RefreshKsefStatus(invoiceId, token);
+        }
+        catch (Exception ex)
+        {
+            if (!token.IsCancellationRequested) HandleException(ex, "ładowania faktury");
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested) _isLoading = false;
+        }
+    }
+
+    private async Task RefreshKsefStatusPeriodically(int invoiceId, CancellationToken token)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (!_isSendingToKsef)
+                        await RefreshKsefStatus(invoiceId, token);
+                    if (!token.IsCancellationRequested) StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
+    private async Task RefreshKsefStatus(int invoiceId, CancellationToken token)
+    {
+        var version = _statusVersion;
+        try
+        {
+            var status = await KsefService.GetInvoiceStatusAsync(invoiceId, token);
+            if (token.IsCancellationRequested || version != _statusVersion || _isSendingToKsef) return;
+            _ksefStatus = status;
+            _ksefStatusKnown = true;
+            _ksefRefreshError = null;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            if (token.IsCancellationRequested || version != _statusVersion || _isSendingToKsef) return;
+            _ksefStatusKnown = false;
+            _ksefRefreshError = $"Nie udało się odświeżyć statusu KSeF: {ex.Message}";
+        }
+    }
+
+    private async Task SendToKsef()
+    {
+        if (_invoice == null || _isSendingToKsef || !_ksefStatusKnown ||
+            (_ksefStatus != null && _ksefStatus.Status != 4)) return;
+
+        var invoiceId = Id;
+        var token = _refreshCancellation!.Token;
+        try
+        {
+            _isSendingToKsef = true;
+            _statusVersion++;
+            _ksefError = null;
+            if (_ksefStatus?.Status == 4 &&
+                !await JS.InvokeAsync<bool>("confirmAction", "KSeF odrzucił fakturę. Czy chcesz wysłać ją ponownie?"))
+                return;
+            if (token.IsCancellationRequested) return;
+            await KsefService.SendInvoiceAsync(invoiceId);
+            if (token.IsCancellationRequested) return;
+            _ksefStatus = new KsefStatusDto { Status = 0 };
+            _ksefStatusKnown = true;
+            _ksefError = null;
+            _ksefRefreshError = null;
+        }
+        catch (Exception ex)
+        {
+            if (!token.IsCancellationRequested)
+            {
+                _ksefStatusKnown = false;
+                _ksefError = $"Wystąpił błąd podczas wysyłki do KSeF: {ex.Message}";
+            }
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested) _isSendingToKsef = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        _refreshCancellation?.Cancel();
+        _refreshCancellation?.Dispose();
+    }
+
+    private static string KsefStatusLabel(int status) => status switch
+    {
+        0 => "Wysyłanie do KSeF...",
+        1 => "Oczekuje na potwierdzenie KSeF",
+        2 => "Zaakceptowana przez KSeF",
+        3 => "Niepewny wynik wysyłki do KSeF",
+        4 => "Odrzucona przez KSeF",
+        _ => "Nieznany status KSeF"
+    };
+
+    private static string KsefStatusBadgeClass(int status) => status switch
+    {
+        0 => "bg-secondary",
+        1 => "bg-warning text-dark",
+        2 => "bg-success",
+        3 => "bg-danger",
+        4 => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private (decimal VatAmount, decimal GrossAmount) CalculateLineTotals(InvoicePositionDto pos)
+    {
+        var nettoTotal = (pos.ProductValue ?? 0) * pos.Quantity;
+        var vatRate = GetVatRateValue(pos.VatRate);
+        var vatAmount = nettoTotal * (vatRate / 100m);
+        return (vatAmount, nettoTotal + vatAmount);
+    }
+
+    private decimal GetVatRateValue(string? vatRate)
+    {
+        if (string.IsNullOrEmpty(vatRate) || vatRate.ToLower() == "zw") return 0;
+        var rateString = vatRate.Replace("%", "").Trim();
+        if (decimal.TryParse(rateString, out var val)) return val;
+        return 0;
+    }
+
+    private string FormatAccountNumber(string? acc) =>
+        string.IsNullOrWhiteSpace(acc) ? "---" : acc;
+
+    private async Task DownloadPdf()
+    {
+        if (_invoice == null || _isDownloading) return;
+
+        try
+        {
+            _isDownloading = true;
+            var pdfBytes = await InvoiceService.DownloadInvoicePdfAsync(Id);
+
+            if (pdfBytes is { Length: > 0 })
+            {
+                var fileName = $"Faktura_{_invoice.Title.Replace(" ", "_")}.pdf";
+                using var streamRef = new DotNetStreamReference(new MemoryStream(pdfBytes));
+                await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+            }
+        }
+        catch (Exception ex)
+        {
+            HandleException(ex, "pobierania PDF");
+        }
+        finally
+        {
+            _isDownloading = false;
+        }
+    }
+
+    private async Task CloneInvoice()
+    {
+        if (_invoice == null || _isCloning) return;
+
+        var confirmed = await JS.InvokeAsync<bool>("confirmAction",
+            $"Wystawić nową fakturę na podstawie {_invoice.Title}? Otrzyma kolejny numer i dzisiejsze daty.");
+        if (!confirmed) return;
+
+        try
+        {
+            _isCloning = true;
+            var cloned = await InvoiceService.CloneInvoiceAsync(Id);
+            if (cloned != null)
+            {
+                Navigation.NavigateTo($"/invoices/edit/{cloned.InvoiceId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            HandleException(ex, "klonowania faktury");
+        }
+        finally
+        {
+            _isCloning = false;
+        }
+    }
+
+    private void HandleException(Exception ex, string context)
+    {
+        _errorMessage = $"Wystąpił błąd podczas {context}: {ex.Message}";
+    }
+}

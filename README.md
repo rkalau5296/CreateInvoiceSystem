@@ -169,7 +169,7 @@ Adresy aplikacji zależą od profilu uruchomieniowego. W środowisku dewelopersk
 
 Projekt `src\CreateInvoiceSystem.Mobile` to aplikacja .NET MAUI Blazor Hybrid dla Androida i iOS. Wymaga odpowiedniego workloadu MAUI oraz narzędzi platformy. Przykładowe kompilacje debugowania:
 
-Projekt `CreateInvoiceSystem.Mobile.Shared` zawiera mobilne warianty zmienionych stron, komponentu tabeli, modelu pozycji faktury i usług pobierania danych. Pozostałe modele, komponenty i wybrane usługi są nadal linkowane z Frontendu. Zmiany w linkowanych plikach wpływają na obie aplikacje, natomiast zmiany w wariantach mobilnych należy utrzymywać osobno.
+Aplikacja mobilna przechowuje własne strony, komponenty, modele i usługi w `src\CreateInvoiceSystem.Mobile\Frontend`; nie wymaga osobnego projektu Mobile.Shared ani nie linkuje kodu z projektu Frontend.
 
 ```powershell
 dotnet build src\CreateInvoiceSystem.Mobile\CreateInvoiceSystem.Mobile.csproj -f net10.0-android -c Debug

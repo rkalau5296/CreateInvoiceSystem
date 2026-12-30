@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @layout LoginLayout
 @using System.Net
 @using CreateInvoiceSystem.Mobile.Models
@@ -13,7 +13,7 @@
 @if (_loggedIn)
 {
     <LayoutView Layout="typeof(MainLayout)">
-        <CreateInvoiceSystem.Frontend.Pages.Dashboard />
+        <CreateInvoiceSystem.Mobile.Frontend.Pages.Dashboard />
     </LayoutView>
 }
 else

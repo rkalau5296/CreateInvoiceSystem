@@ -1,10 +1,8 @@
-extern alias MobileShared;
-
 using System.Net;
 using System.Text;
 using CreateInvoiceSystem.Mobile.Services;
 using Microsoft.Maui.Storage;
-using NbpService = MobileShared::CreateInvoiceSystem.Frontend.Services.NbpService;
+using NbpService = CreateInvoiceSystem.Mobile.Frontend.Services.NbpService;
 
 namespace CreateInvoiceSystem.BuildTests.Unit.Mobile;
 

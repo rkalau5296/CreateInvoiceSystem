@@ -4,6 +4,7 @@
 @using CreateInvoiceSystem.Frontend.Components
 @using System.Text.Json
 @inject ClientService ClientService
+@inject IJSRuntime JS
 
 <div class="container-fluid">
     <h3 class="mb-4">Zarządzanie Klientami</h3>
@@ -339,6 +340,8 @@
 
     private async Task HandleDelete(int id)
     {
+        if (!await JS.InvokeAsync<bool>("confirm", "Czy na pewno usunąć klienta?")) return;
+
         try
         {
             await ClientService.DeleteClientAsync(id);

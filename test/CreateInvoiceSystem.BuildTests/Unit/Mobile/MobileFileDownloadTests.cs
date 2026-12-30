@@ -1,10 +1,8 @@
-extern alias MobileShared;
-
 using System.Net;
 using Microsoft.AspNetCore.Components;
 using Moq;
-using MobileDownloads = MobileShared::CreateInvoiceSystem.Mobile.Services.MobileFileDownloadService;
-using WebServices = MobileShared::CreateInvoiceSystem.Frontend.Services;
+using MobileDownloads = CreateInvoiceSystem.Mobile.Services.MobileFileDownloadService;
+using WebServices = CreateInvoiceSystem.Mobile.Frontend.Services;
 
 namespace CreateInvoiceSystem.BuildTests.Unit.Mobile;
 
