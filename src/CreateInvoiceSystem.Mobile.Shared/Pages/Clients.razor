@@ -1,0 +1,423 @@
+﻿@page "/clients"
+@using CreateInvoiceSystem.Frontend.Models
+@using CreateInvoiceSystem.Frontend.Services
+@using CreateInvoiceSystem.Frontend.Components
+@using System.Text.Json
+@inject ClientService ClientService
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="container-fluid">
+    <h3 class="mb-4">Zarządzanie Klientami</h3>
+    @if (!string.IsNullOrEmpty(_pageError))
+    {
+        <div class="alert alert-danger" role="alert">@_pageError</div>
+    }
+
+    <div class="row mb-4 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small fw-bold">Wyszukaj klienta</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text"
+                       class="form-control border-start-0"
+                       placeholder="Szukaj po nazwie lub NIP..."
+                       @bind="_searchTerm"
+                       @bind:event="oninput"
+                       @onkeyup="HandleSearch" />
+                @if (!string.IsNullOrWhiteSpace(_searchTerm))
+                {
+                    <button class="btn btn-outline-secondary border-start-0" @onclick="ClearSearch">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6 text-end list-toolbar-actions">
+            <button class="btn btn-outline-secondary me-2" @onclick="ExportToCsv">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Eksportuj CSV
+            </button>
+            <button class="btn btn-primary" @onclick="OpenAddModal">
+                <i class="bi bi-person-plus-fill me-1"></i> Dodaj klienta
+            </button>
+        </div>
+    </div>
+
+    @if (_isModalOpen)
+    {
+        <div class="modal fade show d-block" style="background-color: rgba(0,0,0,0.5);" tabindex="-1">
+            <div class="modal-dialog modal-lg shadow-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">@(_isEditMode ? "Edytuj Klienta" : "Nowy Klient")</h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="CloseModal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @if (!string.IsNullOrEmpty(_modalErrorMessage))
+                        {
+                            <div class="alert alert-danger small">@_modalErrorMessage</div>
+                        }
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Nazwa firmy <span class="text-danger">*</span></label>
+                                <SimpleTextInput Value="@_editingClient.Name"
+                                                 ValueChanged="v => { _editingClient.Name = v ?? string.Empty; Touch(nameof(_editingClient.Name)); }"
+                                                 IsActive="@IsActive(nameof(_editingClient.Name))" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">NIP <span class="text-danger">*</span></label>
+                                <SimpleNipInput Value="@_editingClient.Nip"
+                                                ValueChanged="v => { _editingClient.Nip = v ?? string.Empty; Touch(nameof(_editingClient.Nip)); }"
+                                                IsActive="@IsActive(nameof(_editingClient.Nip))" />
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">E-mail</label>
+                                <SimpleEmailInput Value="@_editingClient.Email"
+                                                  ValueChanged="v => { _editingClient.Email = v ?? string.Empty; Touch(nameof(_editingClient.Email)); }"
+                                                  IsActive="@IsActive(nameof(_editingClient.Email))"
+                                                  Placeholder="adres@klienta.pl" />
+                            </div>
+
+                            <hr class="my-2 text-muted" />
+                            <h6 class="text-muted mb-2">Adres klienta</h6>
+
+                            <div class="col-md-9">
+                                <label class="form-label fw-bold">Ulica <span class="text-danger">*</span></label>
+                                <SimpleTextInput Value="@_editingClient.Address.Street"
+                                                 ValueChanged="v => { _editingClient.Address.Street = v ?? string.Empty; Touch(nameof(_editingClient.Address.Street)); }"
+                                                 IsActive="@IsActive(nameof(_editingClient.Address.Street))" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Numer <span class="text-danger">*</span></label>
+                                <SimpleTextInput Value="@_editingClient.Address.Number"
+                                                 ValueChanged="v => { _editingClient.Address.Number = v ?? string.Empty; Touch(nameof(_editingClient.Address.Number)); }"
+                                                 IsActive="@IsActive(nameof(_editingClient.Address.Number))" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Kod pocztowy <span class="text-danger">*</span></label>
+                                <SimplePostalCodeInput Value="@_editingClient.Address.PostalCode"
+                                                       ValueChanged="v => { _editingClient.Address.PostalCode = v ?? string.Empty; Touch(nameof(_editingClient.Address.PostalCode)); }"
+                                                       IsActive="@IsActive(nameof(_editingClient.Address.PostalCode))" />
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Miasto <span class="text-danger">*</span></label>
+                                <SimpleTextInput Value="@_editingClient.Address.City"
+                                                 ValueChanged="v => { _editingClient.Address.City = v ?? string.Empty; Touch(nameof(_editingClient.Address.City)); }"
+                                                 IsActive="@IsActive(nameof(_editingClient.Address.City))" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseModal">Anuluj</button>
+                        <button type="button" class="btn btn-success px-4" @onclick="HandleSubmit">
+                            <i class="bi bi-check-circle me-1"></i> Zapisz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm compact-list-card">
+        <div class="card-header bg-light">Twoja lista klientów</div>
+        <div class="card-body p-0">
+            @if (_pageError is null || _clients is not null)
+            {
+            <DataTable Items="_clients" Cols="5" TableClass="table table-hover mb-0" HeaderClass="table-dark" KeySelector="c => c.ClientId" NoItemsMessage="Brak klientów w bazie.">
+                <HeaderTemplate>
+                    <tr>
+                        <th>Nazwa</th>
+                        <th>NIP</th>
+                        <th>E-mail</th>
+                        <th>Adres</th>
+                        <th class="text-center">Akcje</th>
+                    </tr>
+                </HeaderTemplate>
+
+                <RowTemplate Context="c">
+                    <td class="align-middle compact-list-wide" data-label="Nazwa"><strong>@c.Name</strong></td>
+                    <td class="align-middle" data-label="NIP">@c.Nip</td>
+                    <td class="align-middle compact-list-wide" data-label="E-mail">@c.Email</td>
+                    <td class="align-middle small compact-list-wide" data-label="Adres">
+                        @if (c.Address != null)
+                        {
+                            <span>@c.Address.Street @c.Address.Number, @c.Address.PostalCode @c.Address.City</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Brak adresu</span>
+                        }
+                    </td>
+                    <td class="text-center align-middle compact-list-wide" data-label="Akcje">
+                        <div class="d-flex justify-content-center gap-2">
+                            <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="() => OpenEditModal(c)">
+                                <i class="bi bi-pencil-square me-1"></i> Edytuj
+                            </button>
+                            <button class="btn btn-sm btn-danger px-3 shadow-sm" @onclick="() => HandleDelete(c.ClientId)">
+                                <i class="bi bi-trash me-1"></i> Usuń
+                            </button>
+                        </div>
+                    </td>
+                </RowTemplate>
+            </DataTable>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="list-pagination"><Pagination ItemsOnPageCount="@(_clients?.Count ?? 0)"
+            TotalItems="@_totalCount"
+            CurrentPage="@_currentPage"
+            CurrentPageChanged="ChangePage"
+            PageSize="@_page_size"
+            PageSizeChanged="ChangePageSize"
+            ItemLabel="klientów" /></div>
+
+@code {
+    private List<ClientDto>? _clients;
+    private ClientDto _editingClient = new() { Address = new AddressDto() };
+    private string _searchTerm = "";
+    private int _currentPage = 1;
+    private int _page_size = 10;
+    private int _pageSize { get => _page_size; set => _page_size = value; }
+    private int _totalCount = 0;
+    private bool _isModalOpen = false;
+    private bool _isEditMode = false;
+    private System.Timers.Timer? _searchTimer;
+
+    private HashSet<string> _touched = new();
+    private bool _submitAttempted;
+    private string? _modalErrorMessage;
+    private string? _pageError;
+
+    private void Touch(string field) => _touched.Add(field);
+    private bool IsActive(string field) => _submitAttempted || _touched.Contains(field);
+
+    private bool IsValid() =>
+        !string.IsNullOrWhiteSpace(_editingClient.Name) && _editingClient.Name.Length >= 2 &&
+        System.Text.RegularExpressions.Regex.IsMatch(_editingClient.Nip ?? "", @"^\d{10}$") &&
+        EmailFormatHelper.IsValidOrEmpty(_editingClient.Email) &&
+        !string.IsNullOrWhiteSpace(_editingClient.Address.Street) &&
+        !string.IsNullOrWhiteSpace(_editingClient.Address.Number) &&
+        System.Text.RegularExpressions.Regex.IsMatch(_editingClient.Address.PostalCode ?? "", @"^\d{2}-\d{3}$") &&
+        !string.IsNullOrWhiteSpace(_editingClient.Address.City);
+
+    protected override async Task OnInitializedAsync() => await LoadData();
+
+    private async Task LoadData()
+    {
+        try
+        {
+            var response = await ClientService.GetClientsAsync(_currentPage, _pageSize, _searchTerm);
+            _clients = response.Data;
+            _totalCount = response.TotalCount;
+            _pageError = null;
+            foreach (var client in _clients.Where(c => c.Address == null))
+            {
+                client.Address = new AddressDto();
+            }
+        }
+        catch (Exception ex)
+        {
+            _clients = null;
+            _pageError = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message);
+        }
+
+        StateHasChanged();
+    }
+
+    private void HandleSearch()
+    {
+        _searchTimer?.Stop();
+        _searchTimer?.Dispose();
+        _searchTimer = new System.Timers.Timer(400);
+        _searchTimer.Elapsed += async (s, e) =>
+        {
+            _searchTimer.Stop();
+            _currentPage = 1;
+            await InvokeAsync(LoadData);
+        };
+        _searchTimer.Start();
+    }
+
+    private async Task ClearSearch()
+    {
+        _searchTerm = "";
+        _currentPage = 1;
+        await LoadData();
+    }
+
+    private async Task ChangePage(int newPage)
+    {
+        if (newPage < 1) return;
+        _currentPage = newPage;
+        await LoadData();
+    }
+
+    private async Task ChangePageSize(int newSize)
+    {
+        if (newSize <= 0) return;
+        _pageSize = newSize;
+        _currentPage = 1;
+        await LoadData();
+    }
+
+    private void OpenAddModal()
+    {
+        _isEditMode = false;
+        _editingClient = new ClientDto { Address = new AddressDto() };
+        _touched.Clear();
+        _submitAttempted = false;
+        _modalErrorMessage = null;
+        _isModalOpen = true;
+    }
+
+    private void OpenEditModal(ClientDto client)
+    {
+        _isEditMode = true;
+        _editingClient = new ClientDto
+        {
+            ClientId = client.ClientId,
+            Name = client.Name,
+            Nip = client.Nip,
+            Email = client.Email,
+            UserId = client.UserId,
+            AddressId = client.Address?.AddressId ?? 0,
+            Address = new AddressDto
+            {
+                AddressId = client.Address?.AddressId ?? 0,
+                Street = client.Address?.Street ?? "",
+                Number = client.Address?.Number ?? "",
+                City = client.Address?.City ?? "",
+                PostalCode = client.Address?.PostalCode ?? "",
+                Country = client.Address?.Country ?? "Polska"
+            }
+        };
+        _touched.Clear();
+        _submitAttempted = false;
+        _modalErrorMessage = null;
+        _isModalOpen = true;
+
+        Touch(nameof(_editingClient.Name));
+        Touch(nameof(_editingClient.Nip));
+        Touch(nameof(_editingClient.Email));
+        Touch(nameof(_editingClient.Address.Street));
+        Touch(nameof(_editingClient.Address.Number));
+        Touch(nameof(_editingClient.Address.PostalCode));
+        Touch(nameof(_editingClient.Address.City));
+    }
+
+    private void CloseModal() => _isModalOpen = false;
+
+    private async Task HandleSubmit()
+    {
+        _submitAttempted = true;
+
+        if (!IsValid())
+        {
+            _modalErrorMessage = "Uzupełnij poprawnie wszystkie wymagane pola.";
+            return;
+        }
+
+        await HandleSave();
+    }
+
+    private async Task HandleSave()
+    {
+        _modalErrorMessage = null;
+        try
+        {
+            if (_isEditMode)
+                await ClientService.UpdateClientAsync(_editingClient);
+            else
+                await ClientService.SaveClientAsync(_editingClient);
+
+            _isModalOpen = false;
+            await LoadData();
+        }
+        catch (ApiException aex)
+        {
+            _modalErrorMessage = ExtractMessageFromApiException(aex) ?? "Wystąpił błąd serwera.";
+        }
+        catch (Exception ex)
+        {
+            _modalErrorMessage = ApiExceptionExtensions.SanitizeMessage(ex.Message);
+        }
+    }
+
+    private async Task HandleDelete(int id)
+    {
+        if (!await JS.InvokeAsync<bool>("confirmAction", "Czy na pewno usunąć klienta?")) return;
+        try
+        {
+            await ClientService.DeleteClientAsync(id);
+            await LoadData();
+        }
+        catch (ApiException aex)
+        {
+            var msg = ExtractMessageFromApiException(aex) ?? ApiExceptionExtensions.SanitizeMessage(aex.Message);
+            _pageError = msg;
+        }
+        catch (Exception ex)
+        {
+            _pageError = ApiExceptionExtensions.SanitizeMessage(ex.Message);
+        }
+    }
+
+    private async Task ExportToCsv()
+    {
+        try { await ClientService.DownloadClientsCsvAsync(); }
+        catch (Exception ex) { _pageError = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message); }
+    }
+
+    public void Dispose() => _searchTimer?.Dispose();
+
+    private static string? ExtractMessageFromApiException(ApiException aex)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(aex.Response))
+            {
+                using var doc = JsonDocument.Parse(aex.Response);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String)
+                    return d.GetString();
+
+                if (root.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
+                    return m.GetString();
+
+                if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
+                {
+                    var sb = new System.Text.StringBuilder();
+                    foreach (var prop in errors.EnumerateObject())
+                    {
+                        foreach (var item in prop.Value.EnumerateArray())
+                        {
+                            if (sb.Length > 0) sb.Append(" ; ");
+                            sb.Append(item.GetString());
+                        }
+                    }
+                    if (sb.Length > 0) return sb.ToString();
+                }
+
+                if (root.ValueKind == JsonValueKind.String)
+                    return root.GetString();
+
+                return aex.Response;
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+}

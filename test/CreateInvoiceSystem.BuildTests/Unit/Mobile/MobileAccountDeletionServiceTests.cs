@@ -1,6 +1,8 @@
+extern alias MobileShared;
+
 using System.Net;
-using CreateInvoiceSystem.Frontend.Services;
 using CreateInvoiceSystem.Mobile.Services;
+using ApiException = MobileShared::CreateInvoiceSystem.Frontend.Services.ApiException;
 
 namespace CreateInvoiceSystem.BuildTests.Unit.Mobile;
 

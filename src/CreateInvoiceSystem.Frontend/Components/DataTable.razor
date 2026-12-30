@@ -1,5 +1,4 @@
 ﻿@typeparam TItem
-<div class="table-responsive mobile-table-scroll" tabindex="0" role="region" aria-label="Tabela danych">
 <table class="@TableClass">
     <thead class="@HeaderClass">
         @if (HeaderTemplate != null)
@@ -32,7 +31,6 @@
         }
     </tbody>
 </table>
-</div>
 
 @code {
     [Parameter] public IEnumerable<TItem>? Items { get; set; }

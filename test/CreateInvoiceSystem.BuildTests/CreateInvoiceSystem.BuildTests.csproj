@@ -6,6 +6,7 @@
     <IsPackable>false</IsPackable>    
     <PreserveCompilationContext>true</PreserveCompilationContext>    
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <DefineConstants>$(DefineConstants);MOBILE_TESTS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

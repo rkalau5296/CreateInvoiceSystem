@@ -1,4 +1,9 @@
+#if MOBILE_TESTS
+extern alias MobileShared;
+using MobileShared::CreateInvoiceSystem.Frontend.Services;
+#else
 using CreateInvoiceSystem.Frontend.Services;
+#endif
 
 namespace CreateInvoiceSystem.Mobile.Services;
 

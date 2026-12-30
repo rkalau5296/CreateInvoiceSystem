@@ -1,5 +1,6 @@
 ﻿using CreateInvoiceSystem.Frontend.Models;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.JSInterop;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
@@ -8,12 +9,12 @@ namespace CreateInvoiceSystem.Frontend.Services
     public class InvoiceService
     {
         private readonly HttpClient _http;
-        private readonly IFileDownloadService _downloads;
+        private readonly IJSRuntime _js;
 
-        public InvoiceService(HttpClient http, IFileDownloadService downloads)
+        public InvoiceService(HttpClient http, IJSRuntime js)
         {
             _http = http;
-            _downloads = downloads;
+            _js = js;
         }
 
         public async Task<GetInvoicesResponse> GetInvoicesAsync(int pageNumber, int pageSize, string? searchTerm = null)
@@ -84,7 +85,7 @@ namespace CreateInvoiceSystem.Frontend.Services
             await response.EnsureSuccessOrThrowApiExceptionAsync();
 
             var fileBytes = await response.Content.ReadAsByteArrayAsync();
-            await _downloads.DownloadAsync("faktury.csv", "text/csv", fileBytes);
+            await _js.InvokeVoidAsync("downloadFile", "faktury.csv", "text/csv", fileBytes);
         }
 
         public class GetInvoicesResponse

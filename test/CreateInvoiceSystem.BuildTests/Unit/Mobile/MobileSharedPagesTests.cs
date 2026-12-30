@@ -16,6 +16,27 @@ namespace CreateInvoiceSystem.BuildTests.Unit.Mobile;
 public class MobileSharedPagesTests
 {
     [Fact]
+    public async Task Invoice_list_retains_mobile_scroll_container()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<NavigationManager, TestNavigation>();
+        services.AddSingleton(Mock.Of<IJSRuntime>());
+        services.AddSingleton(Mock.Of<WebServices.IFileDownloadService>());
+        services.AddSingleton(new HttpClient(new StubHandler()) { BaseAddress = new Uri("https://example.test/") });
+        services.AddSingleton<WebServices.InvoiceService>();
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());
+
+        var markup = await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<WebPages.Invoices>()).ToHtmlString());
+
+        Assert.Contains("class=\"table-responsive mobile-table-scroll\"", markup);
+        Assert.Contains("aria-label=\"Tabela danych\"", markup);
+        Assert.Contains("tabindex=\"0\"", markup);
+    }
+
+    [Fact]
     public async Task Dashboard_and_settings_render_mobile_shared_data_and_sections()
     {
         var services = new ServiceCollection();
