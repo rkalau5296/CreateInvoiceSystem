@@ -6,7 +6,7 @@ using System.Net.Http.Json;
 
 namespace CreateInvoiceSystem.Frontend.Services
 {
-    public class UserService : IUserAccountDeletion
+    public class UserService
     {
         private readonly HttpClient _http;
         private readonly IJSRuntime _js;

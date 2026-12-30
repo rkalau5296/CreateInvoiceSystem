@@ -1,11 +1,12 @@
 using CreateInvoiceSystem.Frontend.Models;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.JSInterop;
 using System.Net;
 using System.Net.Http.Json;
 
 namespace CreateInvoiceSystem.Frontend.Services;
 
-public sealed class KsefService(HttpClient http, IFileDownloadService downloads)
+public sealed class KsefService(HttpClient http, IJSRuntime js)
 {
     public async Task<bool> IsConfiguredAsync()
     {
@@ -79,7 +80,7 @@ public sealed class KsefService(HttpClient http, IFileDownloadService downloads)
         await response.EnsureSuccessOrThrowApiExceptionAsync();
 
         var xmlBytes = await response.Content.ReadAsByteArrayAsync();
-        await downloads.DownloadAsync($"KSeF_{ksefNumber}.xml", "application/xml", xmlBytes);
+        await js.InvokeVoidAsync("downloadFile", $"KSeF_{ksefNumber}.xml", "application/xml", xmlBytes);
     }
 
     public async Task DownloadInvoicePdfAsync(string ksefNumber)
@@ -87,7 +88,7 @@ public sealed class KsefService(HttpClient http, IFileDownloadService downloads)
         using var response = await http.GetAsync($"api/Ksef/invoices/{Uri.EscapeDataString(ksefNumber)}/pdf");
         await response.EnsureSuccessOrThrowApiExceptionAsync();
         var pdfBytes = await response.Content.ReadAsByteArrayAsync();
-        await downloads.DownloadAsync($"KSeF_{ksefNumber}.pdf", "application/pdf", pdfBytes);
+        await js.InvokeVoidAsync("downloadFile", $"KSeF_{ksefNumber}.pdf", "application/pdf", pdfBytes);
     }
 
     public sealed record KsefTokenPayload(string Token);

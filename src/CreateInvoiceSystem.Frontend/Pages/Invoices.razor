@@ -28,7 +28,7 @@
                        @bind="_searchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
             </div>
         </div>
-        <div class="col-md-6 text-end list-toolbar-actions">
+        <div class="col-md-6 text-end">
             <button class="btn btn-outline-secondary me-2" @onclick="ExportToCsv">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Eksportuj CSV
             </button>
@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <div class="card shadow-sm compact-list-card">
+    <div class="card shadow-sm">
         <div class="card-header bg-light fw-bold">Lista wystawionych faktur</div>
         <div class="card-body p-0">
             <DataTable Items="_invoices" Cols="7" TableClass="table table-hover mb-0" HeaderClass="table-dark" KeySelector="i => i.InvoiceId" RowClassSelector='i => i.IsKsefAccepted == true ? "table-secondary" : null' NoItemsMessage="Brak faktur spełniających kryteria.">
@@ -55,13 +55,13 @@
                 </HeaderTemplate>
 
                 <RowTemplate Context="inv">
-                    <td class="align-middle compact-list-wide" data-label="Numer/Tytuł"><strong>@inv.Title</strong>@if (inv.IsKsefAccepted == true) { <span class="ms-2 text-muted small">(KSeF)</span> }</td>
-                    <td class="align-middle compact-list-wide" data-label="Kontrahent">@inv.ClientName</td>
-                    <td class="align-middle" data-label="Data wystawienia">@inv.CreatedDate.ToShortDateString()</td>
-                    <td class="align-middle text-end" data-label="Kwota netto">@inv.TotalNet.ToString("N2")</td>
-                    <td class="align-middle text-end" data-label="VAT">@inv.TotalVat.ToString("N2")</td>
-                    <td class="align-middle text-end fw-bold" data-label="Kwota brutto">@inv.TotalGross.ToString("N2") PLN</td>
-                    <td class="text-center align-middle compact-list-wide" data-label="Akcje">
+                    <td class="align-middle"><strong>@inv.Title</strong>@if (inv.IsKsefAccepted == true) { <span class="ms-2 text-muted small">(KSeF)</span> }</td>
+                    <td class="align-middle">@inv.ClientName</td>
+                    <td class="align-middle">@inv.CreatedDate.ToShortDateString()</td>
+                    <td class="align-middle text-end">@inv.TotalNet.ToString("N2")</td>
+                    <td class="align-middle text-end">@inv.TotalVat.ToString("N2")</td>
+                    <td class="align-middle text-end fw-bold">@inv.TotalGross.ToString("N2") PLN</td>
+                    <td class="text-center align-middle">
                         <div class="d-flex justify-content-center gap-2">
                             <button class="btn btn-sm btn-info text-white px-3 shadow-sm"
                                     @onclick='() => Navigation.NavigateTo($"/invoices/view/{inv.InvoiceId}")'>
@@ -96,13 +96,13 @@
     </div>
 </div>
 
-<div class="list-pagination"><Pagination ItemsOnPageCount="@(_invoices?.Count ?? 0)"
+<Pagination ItemsOnPageCount="@(_invoices?.Count ?? 0)"
             TotalItems="@_totalCount"
             CurrentPage="@_currentPage"
             CurrentPageChanged="ChangePage"
             PageSize="@_pageSize"
             PageSizeChanged="ChangePageSize"
-            ItemLabel="faktur" /></div>
+            ItemLabel="faktur" />
 
 @code {
     private List<InvoiceDto>? _invoices;
@@ -152,7 +152,7 @@
 
     private async Task ConfirmDelete(int id, string title)
     {
-        var confirmed = await JS.InvokeAsync<bool>("confirmAction", $"Czy na pewno chcesz trwale usunąć fakturę {title}?");
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Czy na pewno chcesz trwale usunąć fakturę {title}?");
         if (confirmed)
         {
             try
@@ -186,7 +186,7 @@
     {
         if (_isCloning) return;
 
-        var confirmed = await JS.InvokeAsync<bool>("confirmAction",
+        var confirmed = await JS.InvokeAsync<bool>("confirm",
             $"Wystawić nową fakturę na podstawie {title}? Otrzyma kolejny numer i dzisiejsze daty.");
         if (!confirmed) return;
 
@@ -263,13 +263,5 @@
         }
     }
 
-    private async Task ExportToCsv()
-    {
-        try { await InvoiceService.DownloadInvoicesCsvAsync(); }
-        catch (Exception ex)
-        {
-            _pageErrorMessage = ex is ApiException api ? api.GetUserMessage() : ApiExceptionExtensions.SanitizeMessage(ex.Message);
-            _pageErrorIsError = true;
-        }
-    }
+    private async Task ExportToCsv() => await InvoiceService.DownloadInvoicesCsvAsync();
 }

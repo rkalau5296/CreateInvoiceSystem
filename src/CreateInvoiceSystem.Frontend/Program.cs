@@ -30,7 +30,6 @@ namespace CreateInvoiceSystem.Frontend
             var apiUri = new Uri(apiBaseUrlSetting);
             
             builder.Services.AddTransient<AuthenticatedAndRefreshedHandler>();
-            builder.Services.AddScoped<IFileDownloadService, BrowserFileDownloadService>();
             
             builder.Services.AddHttpClient<InvoiceService>(client =>
             {
@@ -61,7 +60,6 @@ namespace CreateInvoiceSystem.Frontend
                 client.BaseAddress = apiUri;
             })
             .AddHttpMessageHandler<AuthenticatedAndRefreshedHandler>();
-            builder.Services.AddTransient<IUserAccountDeletion>(sp => sp.GetRequiredService<UserService>());
 
             builder.Services.AddHttpClient<NbpService>(client =>
             {
