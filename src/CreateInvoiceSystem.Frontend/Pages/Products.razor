@@ -4,6 +4,7 @@
 @using CreateInvoiceSystem.Frontend.Components
 @using System.Globalization
 @inject ProductService ProductService
+@inject IJSRuntime JS
 
 <div class="container-fluid">
     <h3 class="mb-4">Zarządzanie Produktami</h3>
@@ -331,6 +332,8 @@
 
     private async Task HandleDelete(int productId)
     {
+        if (!await JS.InvokeAsync<bool>("confirm", "Czy na pewno usunąć produkt?")) return;
+
         try
         {
             await ProductService.DeleteProductAsync(productId);

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>    
     <ImplicitUsings>enable</ImplicitUsings>
@@ -6,7 +6,6 @@
     <IsPackable>false</IsPackable>    
     <PreserveCompilationContext>true</PreserveCompilationContext>    
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <DefineConstants>$(DefineConstants);MOBILE_TESTS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -50,6 +49,14 @@
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\InvoiceService.cs" Link="Mobile\Services\InvoiceService.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\AuthenticatedHandler.cs" Link="Mobile\Services\AuthenticatedHandler.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\TokenStore.cs" Link="Mobile\Services\TokenStore.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Models\*.cs" Link="MobileFrontend\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Services\*.cs" Link="MobileFrontend\Services\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\FrontendJsonContext.cs" Link="MobileFrontend\FrontendJsonContext.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Components\EmailFormatHelper.cs" Link="MobileFrontend\Components\EmailFormatHelper.cs" />
+    <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\MobileFileDownloadService.cs" Link="Mobile\Services\MobileFileDownloadService.cs" />
+    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\_Imports.razor" Link="MobileFrontend\_Imports.razor" />
+    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Components\**\*.razor" Link="MobileFrontend\Components\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Pages\**\*.razor" Link="MobileFrontend\Pages\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -57,7 +64,6 @@
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.API\CreateInvoiceSystem.API.csproj" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Csv\CreateInvoiceSystem.Csv.csproj" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Frontend\CreateInvoiceSystem.Frontend.csproj" />
-    <ProjectReference Include="..\..\src\CreateInvoiceSystem.Mobile.Shared\CreateInvoiceSystem.Mobile.Shared.csproj" Aliases="MobileShared" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Identity\CreateInvoiceSystem.Identity.csproj" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Invoices.Persistence.Shared\CreateInvoiceSystem.Invoices.Persistence.Shared.csproj" />
     <ProjectReference Include="..\..\src\CreateInvoiceSystem.Pdf\CreateInvoiceSystem.Pdf.csproj" />

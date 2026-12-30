@@ -16,7 +16,7 @@
 @code {
     [Parameter] public int Id { get; set; }
     [Parameter] public string? KsefNumber { get; set; }
-    private Type ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Invoices);
+    private Type ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.Invoices);
     private IDictionary<string, object> Parameters = new Dictionary<string, object>();
 
     protected override void OnParametersSet() => SetComponent();
@@ -25,21 +25,21 @@
     {
         var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
         Parameters = new Dictionary<string, object>();
-        if (path == "invoices") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Invoices);
-        else if (path == "invoices/create") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceCreate);
-        else if (path.StartsWith("invoices/edit/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceEdit); Parameters["Id"] = Id; }
-        else if (path.StartsWith("invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.InvoiceView); Parameters["Id"] = Id; }
-        else if (path == "clients") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Clients);
-        else if (path == "products") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Products);
-        else if (path == "nbp-rates") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.NBPRates);
+        if (path == "invoices") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.Invoices);
+        else if (path == "invoices/create") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.InvoiceCreate);
+        else if (path.StartsWith("invoices/edit/")) { ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.InvoiceEdit); Parameters["Id"] = Id; }
+        else if (path.StartsWith("invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.InvoiceView); Parameters["Id"] = Id; }
+        else if (path == "clients") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.Clients);
+        else if (path == "products") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.Products);
+        else if (path == "nbp-rates") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.NBPRates);
         else if (path == "settings")
         {
-            ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.Settings);
+            ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.Settings);
             Parameters["OnMobileAccountDeleted"] = EventCallback.Factory.Create(this, OnAccountDeletedAsync);
         }
-        else if (path == "change-password") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.ChangePassword);
-        else if (path == "ksef/invoices") ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.KsefInvoices);
-        else if (path.StartsWith("ksef/invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Frontend.Pages.KsefInvoiceView); Parameters["KsefNumber"] = KsefNumber ?? ""; }
+        else if (path == "change-password") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.ChangePassword);
+        else if (path == "ksef/invoices") ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.KsefInvoices);
+        else if (path.StartsWith("ksef/invoices/view/")) { ComponentType = typeof(CreateInvoiceSystem.Mobile.Frontend.Pages.KsefInvoiceView); Parameters["KsefNumber"] = KsefNumber ?? ""; }
     }
 
     private void OnAccountDeletedAsync() => Navigation.NavigateTo("/", forceLoad: true);

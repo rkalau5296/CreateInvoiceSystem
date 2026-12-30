@@ -1,7 +1,7 @@
-﻿using CreateInvoiceSystem.Mobile.Services;
+using CreateInvoiceSystem.Mobile.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Components;
-using WebServices = CreateInvoiceSystem.Frontend.Services;
+using WebServices = CreateInvoiceSystem.Mobile.Frontend.Services;
 
 namespace CreateInvoiceSystem.Mobile;
 
