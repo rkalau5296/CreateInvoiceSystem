@@ -6,6 +6,7 @@
     <IsPackable>false</IsPackable>    
     <PreserveCompilationContext>true</PreserveCompilationContext>    
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <RazorLinkSeparator>$([System.IO.Path]::DirectorySeparatorChar)</RazorLinkSeparator>
   </PropertyGroup>
 
   <ItemGroup>
@@ -54,9 +55,9 @@
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\FrontendJsonContext.cs" Link="MobileFrontend\FrontendJsonContext.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Components\EmailFormatHelper.cs" Link="MobileFrontend\Components\EmailFormatHelper.cs" />
     <Compile Include="..\..\src\CreateInvoiceSystem.Mobile\Services\MobileFileDownloadService.cs" Link="Mobile\Services\MobileFileDownloadService.cs" />
-    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\_Imports.razor" Link="MobileFrontend\_Imports.razor" />
-    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Components\**\*.razor" Link="MobileFrontend\Components\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Pages\**\*.razor" Link="MobileFrontend\Pages\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\_Imports.razor" Link="MobileFrontend$(RazorLinkSeparator)_Imports.razor" />
+    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Components\**\*.razor" Link="MobileFrontend$(RazorLinkSeparator)Components$(RazorLinkSeparator)%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\..\src\CreateInvoiceSystem.Mobile\Frontend\Pages\**\*.razor" Link="MobileFrontend$(RazorLinkSeparator)Pages$(RazorLinkSeparator)%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
